@@ -1,0 +1,11 @@
+:root { font-family: "Arial Black", Inter, "Helvetica Neue", Arial, sans-serif; color: #f5eedb; background: #111718; }
+body { min-width: 320px; min-height: 100vh; margin: 0; background: #111718; }
+.brand { color: #f8c522; font-size: 1.5rem; font-weight: 900; letter-spacing: -.05em; }
+.brand small { display: block; color: #b8c6c4; font-size: .48rem; letter-spacing: .12em; }
+.health { color: #26b9c9; font-family: Arial, sans-serif; font-size: .8rem; }
+.hero { min-height: 390px; border-top: 3px solid #f8c522; border-radius: 20px; background: linear-gradient(120deg, #1b2324, #111718); }
+.eyebrow { color: #26b9c9; font-size: .72rem; letter-spacing: .12em; }
+h1 { font-size: clamp(2.4rem, 6vw, 4.8rem); font-weight: 900; letter-spacing: -.06em; line-height: 1.02; }
+h1 span { color: #f8c522; }
+.lead { max-width: 600px; color: #b8c6c4; font-family: Arial, sans-serif; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }

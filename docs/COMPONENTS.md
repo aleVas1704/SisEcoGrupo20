@@ -23,3 +23,8 @@ Estado: selección técnica inicial; no implica que se hayan instalado ni integr
 Las páginas Navbar, Card, Accordion, ECharts dataset y KaTeX API se localizaron durante la preparación del proyecto. Los demás enlaces son puntos de partida a verificar en Codex. Bootstrap/React-Bootstrap/Bootstrap Icons/KaTeX usan licencias permisivas según sus proyectos; verificar el archivo LICENSE de la versión instalada; ECharts Apache-2.0. Conservar avisos de licencia. No usar una librería adicional de animaciones o UI si el CSS aprobado y Bootstrap bastan.
 
 Registro de implementación (rellenar por componente): `componente | ruta local | ejemplo exacto | versión | licencia | modificaciones | estado de prueba`.
+
+Registro de esta fase:
+- `estructura responsive | apps/web/src/main.tsx | https://react-bootstrap.github.io/docs/layout/grid/ | react-bootstrap 2.10.x / Bootstrap 5.3.x | MIT | scaffold inicial; se conserva la paleta aprobada en CSS | typecheck y build OK`
+- `estado de API | apps/web/src/main.tsx | https://icons.getbootstrap.com/ | bootstrap-icons 1.11.x | MIT | icono oficial de actividad, sin SVG propio | build OK`
+- `hero financiero | apps/web/src/styles.css | references/approved-interface.html | CSS aprobado local | según referencia | adaptación mínima de colores y tipografía para verificar conectividad, sin rediseño | build OK`
