@@ -13,6 +13,8 @@
 
 Las herramientas pesadas se cargan mediante importación dinámica. No se incorporaron Zustand, TanStack Query ni React Hook Form porque el estado y el formulario existentes permiten estas extensiones sin duplicar dependencias.
 
+Verificación de accesibilidad mediante [axe-core y Playwright](https://playwright.dev/docs/accessibility-testing), dependencia de desarrollo MPL-2.0. Se combina con pruebas de teclado, foco, tamaños responsive y capturas reales. Los escaneos automatizados no sustituyen pruebas con lectores de pantalla reales. [Vite PWA](https://vite-pwa-org.netlify.app/guide/) se consultó para evaluar caché e instalación, sin añadirla como dependencia en esta etapa.
+
 La interfaz React reutiliza las clases de la maqueta mediante la importación del CSS aprobado. Los componentes interactivos delegan su comportamiento a las bibliotecas indicadas.
 
 | Necesidad | Reutilizar | Fuente oficial |

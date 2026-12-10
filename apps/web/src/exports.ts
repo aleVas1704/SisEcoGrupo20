@@ -1,5 +1,6 @@
 import type { SolveRequest, SolveResponse } from "@ecoseries/contracts";
 import { ENGINE_VERSION } from "@ecoseries/contracts";
+import { periodLabels } from "./shared";
 
 export function download(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob), anchor = document.createElement("a");
@@ -75,20 +76,15 @@ export async function exportPdf(input: SolveRequest, result: SolveResponse, titl
   line("EcoSeries · Informe académico",18); line(title,13); line(new Date().toLocaleString("es-BO")+" · Motor "+ENGINE_VERSION);
   if (statement) line(statement);
   line("Datos originales",12); table(["Variable","Valor"],Object.entries(result.known).map(([key,value]) => [key,value]));
-  line("Configuración",12); line("Modelo: "+input.mode+". Objetivo: "+input.target+". Periodicidad: "+(input.paymentPeriod ?? "por periodo"));
-  if (input.rate) line("Tasa original: "+input.rate.value*100+"%. Tipo: "+input.rate.kind+". Periodo de cotización: "+input.rate.period);
+  line("Configuración",12); line("Modelo: "+({simple:"Gradiente simple",segmented:"Flujo combinado",loan:"Préstamo"}[input.mode])+". Objetivo: "+(input.target === "all" ? "Todas las variables" : input.target)+". Periodicidad: "+(input.paymentPeriod ? periodLabels[input.paymentPeriod] : "por periodo"));
+  if (input.rate) line("Tasa original: "+input.rate.value*100+"%. Tipo: "+({effective:"efectiva",nominal:"nominal",continuous:"continua"}[input.rate.kind])+". Periodo de cotización: "+periodLabels[input.rate.period]);
   line("Resultados y variables deducidas",12); table(["Variable","Resultado"],Object.entries(result.metrics).map(([key,value]) => [key,value]));
   if (result.cashFlows.length) {
-    const [{ init, use }, { BarChart }, { GridComponent }, { CanvasRenderer }] = await Promise.all([import("echarts/core"),import("echarts/charts"),import("echarts/components"),import("echarts/renderers")]);
-    use([BarChart,GridComponent,CanvasRenderer]);
-    const element=document.createElement("div"); element.style.cssText="position:fixed;left:-10000px;width:900px;height:350px"; document.body.appendChild(element);
-    const chart=init(element);
-    try {
-      chart.setOption({ animation:false,backgroundColor:"#fff",grid:{left:80,right:25,top:30,bottom:40},xAxis:{type:"category",data:result.cashFlows.map(row=>row.t),axisLabel:{color:"#222"}},yAxis:{type:"value",axisLabel:{color:"#222"}},series:[{type:"bar",data:result.cashFlows.map(row=>row.payment),itemStyle:{color:"#26B9C9"}}] });
-      if (y+75 > 278) { pdf.addPage(); y=18; } pdf.addImage(chart.getDataURL({type:"png",pixelRatio:2}),"PNG",16,y,178,70); y+=80;
-    } finally { chart.dispose(); element.remove(); }
+    const { printChart } = await import("./printChart");
+    if (y+75 > 278) { pdf.addPage(); y=18; }
+    pdf.addImage(printChart(result.cashFlows),"PNG",16,y,178,70); y+=80;
   }
-  for (const step of result.steps) { line(step.number+". "+step.title,12); line(step.explanation); for (const formula of [step.formula,step.rearrangement,step.substitution]) await equation(formula); line("Resultado · "+JSON.stringify(step.outputs)); }
+  for (const step of result.steps) { line(step.number+". "+step.title,12); line(step.explanation); for (const formula of [step.formula,step.rearrangement,step.substitution]) await equation(formula); line("Resultado · "+Object.entries(step.outputs).map(([key,value])=>key+" = "+value).join("; ")); }
   line("Flujo y sumatorias",12);
   table(["Periodo","Pago","VP","VP acum.","VF","VF acum."],result.cashFlows.map(row => [row.t,...[row.payment,row.present,row.presentAccumulated,row.future,row.futureAccumulated].map(value => value === null ? "Pendiente" : value.toLocaleString("es-BO",{ maximumFractionDigits: 6 }))]));
   line("Advertencias y verificaciones",12);

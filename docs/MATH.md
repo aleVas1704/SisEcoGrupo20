@@ -1,5 +1,13 @@
 # Especificación matemática y alcance
 
+## Asistencia y verificación de la segunda etapa
+
+Las sugerencias usan cierre de dependencias y el evaluador de rango lineal existente. Se enumeran conjuntos mínimos de hasta cuatro variables, se excluyen las ya conocidas/deducidas y el propio objetivo, y se devuelven hasta ocho opciones. P/F/Ae no se cuentan como tres restricciones lineales independientes. Las rutas inversas se marcan condicionales, incluyendo plazo entero, tasa en dominio y multiplicidad. Los casos degenerados de tasa cero o gradiente cero tienen pruebas específicas. Esta asistencia no prueba identificabilidad global de cualquier sistema no lineal.
+
+La traza enlaza cada resultado con un paso ejecutado y conserva los datos originales. Las relaciones simultáneas se representan como un solo paso de restricciones. Se añadieron comprobaciones por suma directa, último pago, F descontado y anualidad uniforme, además de las verificaciones originales por factores y sumatorias. Solo se muestra «Verificado» para comprobaciones realmente ejecutadas.
+
+Las frecuencias personalizadas se expresan en meses positivos, usando razón de duraciones en la misma fórmula compuesta. Los lotes requieren tasa y plazo para acotar el coste de sensibilidad. Nunca se resuelve una fórmula financiera duplicada en el frontend.
+
 Fuente académica: libro de Ingeniería Económica de Emir Vargas, Unidad 2, páginas impresas 26 (ej. 11–16), 32–33 (tres resueltos), 35 (siete para clase). En el PDF local son páginas 17, 23–24 y 26 (numeración base 1). Revisar las imágenes escaneadas, no confiar en OCR ni en respuestas de chat previas. Los ejemplos posteriores por tramos pueden servir como ampliación. No se incluye gradiente geométrico en el alcance actual. No copiar enunciados largos al repo público; redactar paráfrasis fieles y referencias.
 
 ## Modelo simple

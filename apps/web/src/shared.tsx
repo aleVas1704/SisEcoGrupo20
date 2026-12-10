@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Card } from "react-bootstrap";
-import katex from "katex";
+const MathFormula = lazy(() => import("./MathFormula"));
 import type { PaymentPeriod, VariableKey } from "@ecoseries/contracts";
 
 export const labels: Record<VariableKey, string> = {
@@ -15,15 +15,16 @@ let moneyFormat = new Intl.NumberFormat("es-BO", { minimumFractionDigits: 2, max
 let monetarySymbol = "$";
 export function configurePresentation(digits: number, symbol: string, locale: string) {
   moneyFormat = new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  rateFormat = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: digits });
   monetarySymbol = symbol;
 }
-const rateFormat = new Intl.NumberFormat("es-BO", { style: "percent", maximumFractionDigits: 8 });
+let rateFormat = new Intl.NumberFormat("es-BO", { style: "percent", maximumFractionDigits: 8 });
 export const money = (value: number | null | undefined) => value == null ? "—" : monetarySymbol + " " + moneyFormat.format(Object.is(value, -0) ? 0 : value);
 export const format = (key: VariableKey, value: number | undefined) =>
   value === undefined ? "—" : key === "i" ? rateFormat.format(value) : key === "n" ? numberFormat.format(value) : money(value);
 export const Icon = ({ name }: { name: string }) => <i className={"bi bi-" + name} aria-hidden="true" />;
 export const MathText = ({ latex }: { latex: string }) => latex
-  ? <span className="math-text" dangerouslySetInnerHTML={{ __html: katex.renderToString(latex, { trust: false, throwOnError: false }) }} />
+  ? <Suspense fallback={<span role="status">Cargando fórmula…</span>}><MathFormula latex={latex} /></Suspense>
   : null;
 
 export function Panel({ title, subtitle, icon, id, aside, children }: {

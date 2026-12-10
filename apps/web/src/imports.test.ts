@@ -6,6 +6,7 @@ describe("entradas e intercambio", () => {
   it.each(["1.500,25","1500.25","1500,25","1,500.25"])("interpreta %s", value => expect(parseNumber(value)).toBe(1500.25));
   it("conserva vacío, cero, negativos y rechaza separadores inválidos", () => {
     expect(parseNumber("")).toBeUndefined(); expect(parseNumber("0")).toBe(0); expect(parseNumber("-12,5")).toBe(-12.5); expect(parseNumber("1.50,25")).toBeNaN();
+    expect(parseNumber("1e-9")).toBe(1e-9); expect(parseNumber("1e+foo")).toBeNaN();
   });
   it("detecta el enunciado de depósitos sin inventar una tasa periódica", () => {
     const result=extractStatement("Una empresa deposita 1000 el primer año y aumenta sus depósitos en 250 cada año durante cinco años, a una tasa efectiva anual del 12%. Determine el valor presente.");

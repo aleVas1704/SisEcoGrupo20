@@ -1,17 +1,20 @@
 # Progreso de EcoSeries
 
-## Segunda etapa · 2026-12-10 · en verificación
+## Segunda etapa · 2026-12-10 · entrega local verificada
 
 - Auditoría inicial: 43 pruebas de motor/API/catálogo y ocho de Chrome correctas. Primera etapa conservada en `62e3b34`. Se mantienen las discrepancias del libro documentadas.
 - Implementados modos sencillo/avanzado, entrada decimal local, limpiar individual, Ctrl+Enter, trazabilidad por paso, sugerencias mínimas condicionadas al rango y duración personalizada de tasas. Se invalidan resultados al editar.
 - IndexedDB mediante Dexie conserva borrador versionado y biblioteca personal con búsqueda, favoritos, duplicado, renombrado y eliminación explícita. Historial de 50 cambios agrupa escritura y conserva deshacer/rehacer sin capturar Ctrl+Z de los campos.
 - React Flow representa pasos ejecutados. ECharts permite editar el calendario con conversión explícita a tramos. Comparación y sensibilidad utilizan `/api/solve/batch` (40 escenarios, tasa y plazo explícitos).
-- Importación por patrones, tablas CSV/TSV/XLSX y JSON con vista previa. Exportaciones PDF, XLSX, JSON y portapapeles implementadas, pendientes de terminar la verificación real de navegador y revisión visual del PDF.
-- Verificación actual: 60 pruebas Vitest/Supertest correctas, typecheck y lint correctos. Las siete pruebas de segunda etapa en Chrome pasan, incluyendo XLSX en Web Worker, descargas y portapapeles. Las ocho anteriores también pasaron antes de las últimas extensiones.
-- Dependencias: se actualizaron `unzipper` a 0.12.5 y `uuid` a 11.1.1 mediante overrides compatibles con las APIs usadas por ExcelJS. Quedan cinco avisos moderados transitivos, se revisará su alcance al cierre.
+- Importación por patrones, tablas CSV/TSV/XLSX y JSON con vista previa y confirmación. Exportaciones PDF, XLSX, JSON y portapapeles verificadas en Chrome, también contra la compilación de producción.
+- Verificación final: typecheck, lint, build y 60 pruebas Vitest/Supertest correctas, incluyendo los 16 ejercicios y sus variantes. Las 19 pruebas de Chrome pasan en desarrollo y producción. Axe no encontró infracciones automatizables en las pantallas examinadas. Capturas reales a 390, 768, 1024 y 1366 px; las herramientas nuevas se revisaron a 390, 768 y 1366 px.
+- Dependencias: overrides de `unzipper` 0.12.5 y `uuid` 11.1.1 comprobados con npm ls. Quedan cinco avisos moderados en glob/archiver de ExcelJS, sin avisos altos. Se usa su bundle de navegador y no se extraen archivos al disco. El downgrade sugerido por audit es incompatible; el alcance queda registrado en README.
 - PDF de tres páginas renderizado y revisado: fórmulas KaTeX legibles, gráfica y tablas completas. XLSX reabierto con ExcelJS: seis hojas, importes numéricos y fórmulas SUM con resultado almacenado correcto. Se corrigió la captura inicialmente vacía de fórmulas.
 - Se corrigieron un bucle de transiciones entre pestañas diferidas y las etiquetas de los filtros. Las importaciones XLSX se ejecutan en Worker con límite de 15 segundos para mantener la interfaz disponible.
-- Pendiente de cierre: ejecución integral final, compilación con Worker, capturas finales de herramientas en móvil/escritorio, comprobación de producción y documentación de límites. Resolver sigue requiriendo API local; no se implementó service worker ni segundo motor.
+- Rendimiento medido: JavaScript inicial de 749 KB a 485 KB (156 KB gzip) al diferir KaTeX. ExcelJS, React Flow y PDF se cargan al usarlos. Cinco lotes de 40 calendarios de 600 periodos respondieron en 527–966 ms durante pruebas concurrentes, medida local no garantizada en otros equipos. ExcelJS mantiene aviso de tamaño y Zod avisos de comentarios de compilación.
+- API compilada activa en 127.0.0.1:3001 y frontend compilado en 127.0.0.1:4173 al cierre. Se comprobó health por el proxy y se ejecutaron las 19 pruebas sobre estos servidores. El Excel de comparación conserva ocho resultados con sus diferencias y entradas independientes.
+- Límites y extensiones futuras: extractor no universal, lectura de hasta 100 pagos/2 MB, lotes con tasa y plazo explícitos, búsqueda numérica acotada, zoom del árbol en móvil y PDF con fórmulas rasterizadas. Se evaluó Vite PWA; resolver requiere API y recargar la interfaz requiere servidor. Los datos locales sobreviven a fallos de conexión. No se implementó service worker, sincronización remota ni segundo motor.
+- Commits de implementación: `5b61c91` (asistencia, traza y lotes), `3240f45` (persistencia, herramientas e intercambio). El commit de cierre añade optimización, accesibilidad, pruebas de producción y documentación. El libro, capturas e informes de prueba siguen excluidos de Git; no hay publicación ni despliegue remoto.
 
 ## Entrega local · 2026-12-03
 

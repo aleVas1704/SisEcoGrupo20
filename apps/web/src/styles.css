@@ -81,7 +81,11 @@
   #calculadora, #procedimiento, #flujo { scroll-margin-top: 125px; }
 }
 .resolution-tree { --xy-node-background-color-default: var(--panel); --xy-node-color-default: var(--ink); --xy-node-border-default: 1px solid var(--b); --xy-controls-button-background-color-default: var(--panel); --xy-controls-button-color-default: var(--ink); }
-.resolution-tree .react-flow__node { font-family: inherit; font-size: 12px; }
+.resolution-tree .react-flow__node { font-family: inherit; font-size: 14px; background: var(--panel); color: var(--ink); border: 1px solid var(--a); border-radius: 9px; }
+.resolution-tree .react-flow__controls-button { background: var(--panel); color: var(--ink); border-color: var(--line); }
+.resolution-tree .react-flow__controls-button svg { fill: var(--ink); }
+.resolution-tree .react-flow__attribution { background: var(--panel); }
+.resolution-tree .react-flow__attribution a { color: var(--muted); }
 .report-formula, .report-formula * { color: #111 !important; text-shadow: none !important; }
 .import-preview { max-height: 300px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 .nav-tabs { flex-wrap: wrap; border-color: var(--line); }

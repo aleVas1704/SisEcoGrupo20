@@ -102,6 +102,9 @@ test("compara escenarios y sensibilidad mediante lotes", async ({page}) => {
   await page.locator("#scenario-1i").fill("8");
   await page.getByRole("button",{name:"Comparar escenarios",exact:true}).click();
   await expect(page.getByRole("img",{name:"Comparación de escenarios"})).toBeVisible();
+  const comparison=page.waitForEvent("download");
+  await page.getByRole("button",{name:"Exportar comparación a Excel",exact:true}).click();
+  await (await comparison).saveAs("artifacts/exports/Comparacion.xlsx");
   await page.getByLabel("Mínimo",{exact:true}).fill("8");
   await page.getByLabel("Máximo",{exact:true}).fill("12");
   await page.getByLabel("Incremento",{exact:true}).fill("2");

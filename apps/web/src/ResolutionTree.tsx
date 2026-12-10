@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Background, Controls, ReactFlow, type Node, type Edge } from "@xyflow/react";
+import { Background, Controls, ReactFlow, Position, type Node, type Edge } from "@xyflow/react";
 import { Button } from "react-bootstrap";
 import type { SolveResponse } from "@ecoseries/contracts";
 import { MathText } from "./shared";
@@ -41,7 +41,7 @@ export default function ResolutionTree({ result }: { result: SolveResponse }) {
   const step = result.steps.find(item => item.number === node?.data.step);
   return <>
     <div style={{ height: 450 }} className="resolution-tree" aria-label="Árbol de resolución">
-      <ReactFlow nodes={graph.nodes} edges={graph.edges.map(edge => ({ ...edge, animated: false, style: { stroke: edge.source === selected || edge.target === selected ? "var(--b)" : "var(--muted)", strokeWidth: edge.source === selected || edge.target === selected ? 3 : 1 } }))} fitView nodesDraggable={false} nodesConnectable={false} onNodeClick={(_, item) => setSelected(item.id)} minZoom={.1}>
+      <ReactFlow nodes={graph.nodes.map(item => ({ ...item, sourcePosition: Position.Right, targetPosition: Position.Left }))} edges={graph.edges.map(edge => ({ ...edge, animated: false, style: { stroke: edge.source === selected || edge.target === selected ? "var(--b)" : "var(--muted)", strokeWidth: edge.source === selected || edge.target === selected ? 3 : 1 } }))} fitView nodesDraggable={false} nodesConnectable={false} onNodeClick={(_, item) => setSelected(item.id)} minZoom={.1}>
         <Background /><Controls showInteractive={false} />
       </ReactFlow>
     </div>
