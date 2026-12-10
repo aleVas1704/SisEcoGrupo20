@@ -4,5 +4,6 @@
   "private": true,
   "type": "module",
   "exports": { ".": "./src/index.ts" },
-  "scripts": { "build": "tsc --noEmit -p tsconfig.json", "typecheck": "tsc --noEmit -p tsconfig.json", "lint": "tsc --noEmit -p tsconfig.json", "test": "vitest run" }
+  "scripts": { "build": "tsc --noEmit -p tsconfig.json", "typecheck": "tsc --noEmit -p tsconfig.json", "lint": "tsc --noEmit -p tsconfig.json", "test": "vitest run" },
+  "dependencies": { "@ecoseries/contracts": "0.1.0" }
 }

@@ -1,7 +1,7 @@
 /* Extraído de la referencia, en el mismo orden de cascada. Importar Bootstrap antes. */
 /* Global typography override: unified bold Strokes/Spotify-inspired look */
 :root{--font-strokes:"Arial Black","Inter","Montserrat","Helvetica Neue",Arial,sans-serif;}
-html,body,button,input,select,textarea,label,p,span,a,small,strong,b,li,td,th,div,h1,h2,h3,h4,h5,h6{font-family:var(--font-strokes)!important;font-style:normal!important;letter-spacing:-.025em;}
+html,body,:is(button,input,select,textarea,label,p,span,a,small,strong,b,li,td,th,div,h1,h2,h3,h4,h5,h6):where(:not(.katex,.katex *)){font-family:var(--font-strokes)!important;font-style:normal!important;letter-spacing:-.025em;}
 body{font-weight:800!important;}
 p,label,input,select,textarea,.muted,small,td,th,li,.nav-link,.dropdown-item,.form-control,.form-select{font-weight:700!important;}
 h1,h2,h3,h4,h5,h6,.display-1,.display-2,.display-3,.display-4,.display-5,.display-6,.navbar-brand,.brand,.formula,.metric strong,.step b,.btn,.badge,.tag,strong,b{font-weight:900!important;letter-spacing:-.035em;}

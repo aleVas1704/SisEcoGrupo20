@@ -1,9 +1,24 @@
-# Contrato inicial API (propuesta)
+# API de EcoSeries
 
-REST JSON. `GET /api/health`, `GET /api/dictionary`, `GET /api/exercises`, `GET /api/exercises/:id`, `POST /api/solve`. Validar con Zod compartido. Especificar límites de payload/periodos y no permitir código ejecutable. API responde 400/422 para entrada inválida según contrato documentado; casos matemáticos parciales/ambiguos son resultados normales 200. Error interno 500 sin exponer stack. No autenticación ni base de datos obligatoria en v1; catálogo versionado JSON, preferencias locales opcionales. Si más adelante se requiere historial persistente multiusuario, decidir DB y auth aparte.
+Los endpoints usan JSON. El servicio escucha en 127.0.0.1:3001. Vite reenvía el prefijo /api desde el frontend.
 
-Ejemplo de payload (campos ausentes o null son desconocidos; nunca 0 por omisión):
-```json
+| Método y ruta | Resultado |
+|---|---|
+| GET /api/health | Estado, servicio y fecha ISO. |
+| POST /api/solve | Inferencia, pasos LaTeX, métricas, alternativas y sumatorias. |
+| GET /api/exercises | Metadatos de los 16 ejercicios. |
+| GET /api/exercises/:id | Enunciado abreviado, datos editables y variantes. |
+| GET /api/dictionary | Definiciones, unidades, ejemplos y referencias. |
+| GET /api/formulas | Fórmulas LaTeX y convenciones. |
+
+Ejemplo de una serie vencida con i efectiva como fracción del periodo de pago.
+
+~~~json
 {"mode":"simple","known":{"A1":1000,"G":250,"i":0.12,"n":5},"payments":[],"target":"P","paymentPeriod":"year"}
-```
-El frontend convierte 12% a .12 o envía una estructura `rateSpec` para normalización en backend (evitar dos conversiones). Diseñar unión discriminada entre `simple` y `segments`; esta última añade horizonte, fecha focal, tramos, pagos únicos y condiciones de liquidación. Tipos de respuesta: status, values, steps, flows, totals, diagnostics, candidates, limits. Identificadores coherentes con el diccionario. Nunca duplicar el motor en React. Usar debounce ~200 ms, AbortController y secuencia para descartar respuestas viejas. Permitir resolver manualmente y cancelar/reiniciar pasos. La gráfica se alimenta de flows devueltos, sin recalcular resultados económicos.
+~~~
+
+El contrato valida los modos simple, segmented y loan. En simple se admiten pagos por posición, variantes de vencimiento y datos de ventas. En segmented se indican el horizonte, la fecha focal y los tramos. En loan se indican el principal, el plazo contractual, los ajustes a la cuota y el momento opcional de liquidación. Una tasa cotizada exige frecuencia de pago. La tasa nominal exige además el número de capitalizaciones por periodo de cotización.
+
+Los valores omitidos o nulos representan incógnitas. Las tasas se expresan en fracción y los importes en una moneda homogénea. La API acepta hasta 100 KB, 600 posiciones y 100 tramos. Los estados son solved, partial, insufficient, inconsistent, multiple, invalid o search_limit. La respuesta incluye los valores conocidos y derivados por separado junto con procedencia, verificaciones y límites.
+
+El estado HTTP es 200 para resultados matemáticos, incluidos los parciales, inconsistentes o múltiples. Las entradas inválidas devuelven 422. El JSON mal formado devuelve 400, un recurso inexistente 404, una solicitud demasiado grande 413 y un tipo de contenido incorrecto 415. Los errores internos usan 500 con un mensaje genérico.

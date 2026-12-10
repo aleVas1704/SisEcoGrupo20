@@ -1,20 +1,12 @@
-# Progreso
+# Progreso de EcoSeries
 
-- [x] Referencia aprobada copiada, reglas de diseño y reutilización documentadas.
-- [x] Arquitectura inicial, alcance, contrato API y estructura de carpetas propuestos.
-- [x] Fase 0: inventario, comparación de componentes y scaffolding.
-- [ ] Fase 1: motor simple y pruebas, contratos compartidos.
-- [ ] Fase 2: API y catálogo base, integración.
-- [ ] Fase 3: migración visual fiel y pruebas responsive.
-- [ ] Fase 4: tramos, conversiones, raíces y catálogo de 16 ejercicios.
-- [ ] Fase 5: pruebas finales, documentación y build.
+## Entrega local · 2026-12-03
 
-Estado actual: scaffold full-stack ejecutable con endpoint de salud y proxy Vite.
+- Monorepo operativo con React y Vite, API Express y contratos Zod de entrada y salida. `npm ci` reproduce la instalación sobre Node 22.18+.
+- Motor para gradientes vencidos y anticipados, restricciones lineales, inferencia de plazo y tasa, conversiones, calendarios por tramos, ajustes de cuotas y liquidación. Resultados parciales y alternativas comparten los mismos cálculos que la tabla y la gráfica.
+- Interfaz React migrada desde la referencia aprobada. Paletas, navegación, hero animado, calculadora inicialmente vacía, ayuda contextual, biblioteca, procedimiento guiado, fórmulas KaTeX y flujo ECharts.
+- Las 16 entradas se verificaron en las cuatro páginas escaneadas. Quince casos tienen solución para sus convenciones documentadas. El ejercicio para clase 3 registra los valores de 24 y 25 pagos en lugar de asignar un plazo incompatible. El análisis recoge las variantes de los ejercicios 15 y 16 de la página 26.
+- Verificación local con ESLint, TypeScript estricto, 43 pruebas Vitest y Supertest, compilación y ocho pruebas en Chrome. Capturas reales del original y la aplicación a 1366×768 y 390×844. También se comprobó el ancho a 1024 y 768 px y se corrigió el desbordamiento de la barra en tablet.
+- Dominio de búsqueda de 1 a 600 pagos y tasas numéricas entre −95 % y 1 000 %. El muestreo puede omitir raíces próximas. Los tramos requieren calendario explícito. Vite genera avisos de tamaño de paquete y comentarios de Zod. ECharts se carga al mostrar el primer flujo.
 
-## Sesión 2026-12-03
-
-- Cambios: monorepo npm workspaces; `apps/web` React/Vite; `apps/api` Express; paquetes `contracts`, `engine` y `catalog`; contratos Zod para salud; pantalla inicial mínima con tema `aurora` y estado de conexión.
-- Inventario: la referencia aprobada contiene equivalentes para navbar, cards, formularios, botones, dropdowns, overlays, modales, acordeón, tablas, ECharts y KaTeX; se registró la primera reutilización en `docs/COMPONENTS.md`.
-- Pruebas ejecutadas: `npm run typecheck` OK; `npm run build` OK; `GET http://127.0.0.1:3001/api/health` OK; `GET http://127.0.0.1:5173/api/health` vía proxy OK; frontend Vite HTTP 200.
-- Bloqueo/riesgo: el modo `tsx watch` falló en este entorno con `uv_os_get_passwd returned ENOMEM`; el API compilado se verificó directamente con Node. El PDF local existe, pero aún no se ha inspeccionado ni convertido en catálogo.
-- Siguiente tarea: implementar contratos de entrada/salida y motor simple de series aritméticas con pruebas independientes de sumatoria, factores y casos insuficientes/contradictorios.
+La referencia original HTML y el libro se mantienen en `references/`. Las capturas están en `artifacts/visual/`. El análisis detallado, los ejemplos de API y el inventario visual están en `docs/`.

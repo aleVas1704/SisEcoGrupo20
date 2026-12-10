@@ -1,0 +1,57 @@
+import { useEffect, useState } from "react";
+import { Card } from "react-bootstrap";
+import katex from "katex";
+import type { PaymentPeriod, VariableKey } from "@ecoseries/contracts";
+
+export const labels: Record<VariableKey, string> = {
+  A1: "Primer pago", G: "Gradiente", i: "Tasa efectiva", n: "Número de pagos",
+  P: "Valor presente", F: "Valor futuro", Ae: "Anualidad equivalente", Xn: "Último pago", S: "Suma sin interés",
+};
+export const periodLabels: Record<PaymentPeriod, string> = {
+  month: "Mensual", bimonth: "Bimestral", quarter: "Trimestral", fourMonth: "Cuatrimestral", semester: "Semestral", year: "Anual",
+};
+const numberFormat = new Intl.NumberFormat("es-BO", { maximumFractionDigits: 2 });
+const moneyFormat = new Intl.NumberFormat("es-BO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const rateFormat = new Intl.NumberFormat("es-BO", { style: "percent", maximumFractionDigits: 8 });
+export const money = (value: number | null | undefined) => value == null ? "—" : "$ " + moneyFormat.format(Object.is(value, -0) ? 0 : value);
+export const format = (key: VariableKey, value: number | undefined) =>
+  value === undefined ? "—" : key === "i" ? rateFormat.format(value) : key === "n" ? numberFormat.format(value) : money(value);
+export const Icon = ({ name }: { name: string }) => <i className={"bi bi-" + name} aria-hidden="true" />;
+export const MathText = ({ latex }: { latex: string }) => latex
+  ? <span className="math-text" dangerouslySetInnerHTML={{ __html: katex.renderToString(latex, { trust: false, throwOnError: false }) }} />
+  : null;
+
+export function Panel({ title, subtitle, icon, id, aside, children }: {
+  title: string; subtitle: string; icon: string; id?: string; aside?: React.ReactNode; children: React.ReactNode;
+}) {
+  return <Card as="section" id={id} className="panel">
+    <div className="chart-top">
+      <div className="panel-head">
+        <span className="iconbox"><Icon name={icon} /></span>
+        <div><h3>{title}</h3><div className="muted">{subtitle}</div></div>
+      </div>
+      {aside}
+    </div>
+    {children}
+  </Card>;
+}
+
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(path, init);
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error ?? data.warnings?.[0]?.message ?? "La API no pudo completar la solicitud.");
+  return data as T;
+}
+
+export function useResource<T>(path: string) {
+  const [data, setData] = useState<T>();
+  const [error, setError] = useState("");
+  useEffect(() => {
+    const controller = new AbortController();
+    void request<T>(path, { signal: controller.signal }).then(setData, () => {
+      if (!controller.signal.aborted) setError("No se pudo cargar este recurso de EcoSeries.");
+    });
+    return () => controller.abort();
+  }, [path]);
+  return { data, error };
+}

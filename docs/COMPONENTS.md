@@ -1,6 +1,6 @@
 # Catálogo de reutilización de componentes
 
-Estado: selección técnica inicial; no implica que se hayan instalado ni integrado. Verificar versiones compatibles y licencias en fase 0. No copiar código de sitios sin licencia. Los componentes deben ser los mismos en toda la aplicación. Prioridad: HTML aprobado y su CSS > librería oficial equivalente > composición mínima.
+La interfaz React reutiliza las clases de la maqueta mediante la importación del CSS aprobado. Los componentes interactivos delegan su comportamiento a las bibliotecas indicadas.
 
 | Necesidad | Reutilizar | Fuente oficial |
 |---|---|---|
@@ -20,11 +20,12 @@ Estado: selección técnica inicial; no implica que se hayan instalado ni integr
 | Fórmulas | KaTeX, renderToString con trust=false | https://katex.org/docs/api |
 | Animaciones del hero | CSS y HTML aprobados (no crear escena nueva) | references/approved-interface.html |
 
-Las páginas Navbar, Card, Accordion, ECharts dataset y KaTeX API se localizaron durante la preparación del proyecto. Los demás enlaces son puntos de partida a verificar en Codex. Bootstrap/React-Bootstrap/Bootstrap Icons/KaTeX usan licencias permisivas según sus proyectos; verificar el archivo LICENSE de la versión instalada; ECharts Apache-2.0. Conservar avisos de licencia. No usar una librería adicional de animaciones o UI si el CSS aprobado y Bootstrap bastan.
-
-Registro de implementación (rellenar por componente): `componente | ruta local | ejemplo exacto | versión | licencia | modificaciones | estado de prueba`.
-
-Registro de esta fase:
-- `estructura responsive | apps/web/src/main.tsx | https://react-bootstrap.github.io/docs/layout/grid/ | react-bootstrap 2.10.x / Bootstrap 5.3.x | MIT | scaffold inicial; se conserva la paleta aprobada en CSS | typecheck y build OK`
-- `estado de API | apps/web/src/main.tsx | https://icons.getbootstrap.com/ | bootstrap-icons 1.11.x | MIT | icono oficial de actividad, sin SVG propio | build OK`
-- `hero financiero | apps/web/src/styles.css | references/approved-interface.html | CSS aprobado local | según referencia | adaptación mínima de colores y tipografía para verificar conectividad, sin rediseño | build OK`
+| Integración | Versión y licencia | Adaptación y alternativa considerada |
+|---|---|---|
+| Barra, cuadrícula, paletas, tarjetas y recursos en main.tsx | React-Bootstrap 2.10, Bootstrap 5.3 · MIT | Composición con clases aprobadas y ajuste para tablet. Modal gestiona el foco y el cierre. |
+| Calculadora en Calculator.tsx | React-Bootstrap 2.10 · MIT | Form, Accordion, OverlayTrigger y Tooltip gestionan controles, paneles y ayuda. La alternativa era el posicionamiento manual de la maqueta. |
+| Procedimiento y sumatorias en Results.tsx | React-Bootstrap 2.10 · MIT | Accordion, ButtonGroup, Alert y Table conservan la distribución. La tabla usa encabezado fijo. |
+| Iconos en shared.tsx | Bootstrap Icons 1.13 · MIT | Glifos de la misma función visual mediante la fuente instalada. Alternativa: SVG por icono. |
+| Flujo matemático en FlowCanvas.tsx | Apache ECharts 6.1 · Apache-2.0 | Barras, leyenda, tooltips, zoom y ajuste al espacio mediante la [guía oficial](https://echarts.apache.org/handbook/en/how-to/chart-types/bar/basic-bar/). Carga diferida hasta disponer de flujos. |
+| Fórmulas en shared.tsx | KaTeX 0.19 · MIT | renderToString con trust desactivado. Recibe LaTeX desde el motor. |
+| Hero en main.tsx y approved-custom.css | Maqueta local aprobada | Tarjeta ilustrativa, órbita y animación CSS conservan las clases de referencia. |

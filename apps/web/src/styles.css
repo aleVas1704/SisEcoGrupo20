@@ -1,11 +1,82 @@
-:root { font-family: "Arial Black", Inter, "Helvetica Neue", Arial, sans-serif; color: #f5eedb; background: #111718; }
-body { min-width: 320px; min-height: 100vh; margin: 0; background: #111718; }
-.brand { color: #f8c522; font-size: 1.5rem; font-weight: 900; letter-spacing: -.05em; }
-.brand small { display: block; color: #b8c6c4; font-size: .48rem; letter-spacing: .12em; }
-.health { color: #26b9c9; font-family: Arial, sans-serif; font-size: .8rem; }
-.hero { min-height: 390px; border-top: 3px solid #f8c522; border-radius: 20px; background: linear-gradient(120deg, #1b2324, #111718); }
-.eyebrow { color: #26b9c9; font-size: .72rem; letter-spacing: .12em; }
-h1 { font-size: clamp(2.4rem, 6vw, 4.8rem); font-weight: 900; letter-spacing: -.06em; line-height: 1.02; }
-h1 span { color: #f8c522; }
-.lead { max-width: 600px; color: #b8c6c4; font-family: Arial, sans-serif; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+/* Component adapters layered after the approved CSS. */
+.brand .bi, .iconbox .bi, .module-icon .bi { font-size: 1.25rem; }
+.finance-head .bi { display: inline-block; width: 17px; height: 17px; color: var(--a); margin-right: 5px; font-size: 16px; line-height: 17px; vertical-align: middle; }
+.hero-actions .bi, .theme-menu .bi, .nav-cta .bi { display: inline-block; width: 20px; height: 20px; font-size: 19px; line-height: 20px; vertical-align: middle; }
+.module-foot .bi { color: var(--module); }
+.module-link.btn { color: var(--module); background: transparent; border: 0; padding: 0; }
+.module-card:hover .module-icon .bi, .panel:hover .iconbox .bi { animation: wiggle .6s ease; }
+.finance-card { color: var(--ink); }
+.topnav .nav-link { background: transparent; border: 0; }
+.soft, .btn.soft { color: var(--a); border-color: var(--line); }
+.btn.soft:hover, .btn.soft:focus-visible, .btn.soft[aria-pressed="true"] { color: var(--ink); background: var(--surface); border-color: var(--a); }
+.btn:focus-visible, a:focus-visible, button:focus-visible, [tabindex="0"]:focus-visible { outline: 2px solid var(--a); outline-offset: 3px; }
+.workspace > .panel { align-self: start; }
+.chart-top .panel-head { margin-bottom: 0; }
+.solver-form { margin-top: 17px; container-type: inline-size; }
+.field-label { display: flex; align-items: center; justify-content: space-between; gap: 3px; }
+.field-label label { margin: 0; }
+.field-label .info-button { border: 0; background: transparent; padding: 2px 5px; }
+.solver-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.solver-options > :last-child { grid-column: 1 / -1; }
+@container (max-width: 370px) {
+  .solver-options { grid-template-columns: 1fr; }
+}
+.solver-footer { margin: 13px 0 0; }
+.solver-footer .form-check { margin: 0; color: var(--muted); }
+.solver-footer .form-check-input:checked { background-color: var(--b); border-color: var(--b); }
+.solver-accordion {
+  --bs-accordion-bg: var(--panel);
+  --bs-accordion-color: var(--ink);
+  --bs-accordion-border-color: var(--line);
+  --bs-accordion-btn-color: var(--a);
+  --bs-accordion-active-color: var(--ink);
+  --bs-accordion-active-bg: var(--surface);
+  --bs-accordion-btn-focus-box-shadow: 0 0 0 2px var(--a);
+  --bs-accordion-btn-padding-x: .65rem;
+  --bs-accordion-btn-padding-y: .55rem;
+}
+.solver-accordion .accordion-button { gap: .5rem; font-size: .85rem; font-weight: inherit; }
+.solver-accordion .accordion-button::after { filter: brightness(0) invert(.8); }
+.solver-accordion .accordion-body { padding: .65rem; }
+.form-control, .resource-search, .solver-form .form-control { color: var(--ink); background-color: var(--bg); border-color: var(--line); }
+.form-control:focus { color: var(--ink); background-color: var(--bg); border-color: var(--a); box-shadow: none; }
+.form-control::placeholder { color: var(--muted); }
+.input-wrap .is-invalid { border-color: var(--accent2); }
+.extra-row-grid { display: grid; grid-template-columns: 1fr 1fr auto; gap: 5px; align-items: end; margin-bottom: .5rem; }
+.segment-editor { padding: .5rem; margin-bottom: .5rem; border: 1px solid var(--line); }
+.segment-editor legend { float: none; width: auto; padding: 0 .25rem; }
+.right { min-width: 0; }
+.metric strong { font-size: clamp(.95rem, 2.1vw, 1.75rem); overflow-wrap: anywhere; }
+.chart-body:has(.cashflow-chart) { height: 250px; }
+.cashflow-chart { width: 100%; height: 100%; min-width: 0; }
+.empty .bi { color: var(--b); font-size: 2rem; }
+.procedure-controls { margin: .5rem 0; flex-wrap: wrap; }
+.procedure-controls .btn { white-space: normal; }
+.guided-title, .resource-entry h3 { font-size: 1rem; font-weight: 800; }
+.solution-step { display: block; border: 1px solid var(--line); padding: .65rem; border-radius: 10px; }
+.solution-step .formula small { display: block; color: var(--muted); }
+.math-text { display: block; max-width: 100%; overflow-x: auto; padding: .25em 0; }
+.step-inputs { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin: .25rem 0; }
+.step-inputs .chip { white-space: normal; }
+.variable-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .3rem; margin-bottom: .5rem; }
+.variable-summary div { display: flex; align-items: baseline; gap: .25rem; }
+.variable-summary dd { margin: 0; font-size: .8rem; }
+.solver-alert { padding: .65rem; overflow-wrap: anywhere; }
+.tablewrap table { white-space: nowrap; }
+.tablewrap thead th { position: sticky; top: 0; z-index: 1; background: var(--panel); }
+.resource-entry { padding: .75rem 0; border-bottom: 1px solid var(--line); }
+.resource-entry h3 { margin-top: .4rem; }
+.resource-search { margin: .5rem 0; }
+.dialog .list-group { --bs-list-group-bg: var(--panel); --bs-list-group-color: var(--ink); --bs-list-group-action-color: var(--ink); --bs-list-group-action-hover-color: var(--ink); --bs-list-group-action-hover-bg: var(--surface); --bs-list-group-border-color: var(--line); }
+.exercise-caption { margin-bottom: .8rem; }
+#calculadora, #procedimiento, #flujo, #inicio { scroll-margin-top: 100px; }
+@media (min-width: 761px) and (max-width: 900px) {
+  .site-nav .nav-inner { flex-wrap: wrap !important; }
+  .site-nav .topnav { order: 3; width: 100%; justify-content: flex-start; }
+}
+@media (max-width: 760px) {
+  .chart-top { gap: 5px; }
+  .chart-top .chip { white-space: normal; text-align: center; }
+  .procedure-controls .btn { flex: 1 1 auto; }
+  #calculadora, #procedimiento, #flujo { scroll-margin-top: 125px; }
+}
