@@ -1,5 +1,5 @@
 import express, { type ErrorRequestHandler } from "express";
-import { healthResponseSchema, solveRequestSchema, solveResponseSchema } from "@ecoseries/contracts";
+import { batchRequestSchema, healthResponseSchema, solveRequestSchema, solveResponseSchema } from "@ecoseries/contracts";
 import { dictionary, exercises, formulas } from "@ecoseries/catalog";
 import { solve } from "@ecoseries/engine";
 
@@ -31,6 +31,11 @@ app.get("/api/exercises/:id", (request, response) => {
 app.get("/api/dictionary", (_request, response) => { response.json(dictionary); });
 app.get("/api/formulas", (_request, response) => { response.json(formulas); });
 
+app.post("/api/solve/batch", (request, response) => {
+  const parsed = batchRequestSchema.safeParse(request.body);
+  if (!parsed.success) { response.status(422).json({ error: "Se admiten hasta 40 escenarios con tasa y plazo explícitos.", issues: parsed.error.issues }); return; }
+  response.json({ results: parsed.data.inputs.map(input => solveResponseSchema.parse(solve(input))) });
+});
 app.post("/api/solve", (request, response) => {
   if (!request.is("application/json")) {
     response.status(415).json({ error: "Envía los datos en formato JSON." });

@@ -144,7 +144,7 @@ export function explainLinear(before: Values, after: ReturnType<typeof analyze>,
         ? "G=\\frac{a_1c_2-a_2c_1}{a_1b_2-a_2b_1},\\quad A_1=\\frac{c_1b_2-c_2b_1}{a_1b_2-a_2b_1}"
         : "A_1=c_j/a_j\\quad\\text{si } b_j=0",
       substitution: pairs.map(row => [mathNumber(row.value), "=", mathNumber(row.a), " A_1+(", mathNumber(row.g), ")G"].join("")).join("\\quad;\\quad "),
-      inputs: pairs.map(row => row.key), outputs: newPoint,
+      inputs: [...new Set([...pairs.map(row => row.key), ...(before.n === undefined ? [] : ["n"]), ...(pairs.some(row => financial.includes(row.key as typeof financial[number])) && before.i !== undefined ? ["i"] : [])])], outputs: newPoint,
     });
   }
   const economic: Values = {};
@@ -164,7 +164,7 @@ export function explainLinear(before: Values, after: ReturnType<typeof analyze>,
     formula: values.i === 0 && values.n === undefined ? "P=F=S" : "X_t=A_1+(t-1)G",
     rearrangement: values.n === undefined ? "" : "X_n=A_1+(n-1)G,\\quad S=n(2A_1+(n-1)G)/2",
     substitution: arithmeticSubstitution,
-    inputs: ["A1", "G", "n"].filter(key => values[key as keyof Values] !== undefined), outputs: economic,
+    inputs: values.i === 0 && values.n === undefined ? ["i", ...["P", "F", "S"].filter(key => before[key as keyof Values] !== undefined)] : [...new Set([...pairs.map(row => row.key), ...["n", "i"].filter(key => before[key as keyof Values] !== undefined)])], outputs: economic,
   });
   const equivalents: Values = {};
   for (const key of financial) {
@@ -185,7 +185,7 @@ export function explainLinear(before: Values, after: ReturnType<typeof analyze>,
         : "Todos los factores de equivalencia son positivos. Una equivalencia cero implica que las demás también son cero.",
       formula: f ? "P=A_1(P/A)+G(P/G)" : special, rearrangement: f ? "F=P(1+i)^n,\\quad Ae=P/(P/A)" : "",
       substitution: f ? factorSubstitution : substitution(equivalents),
-      inputs: Object.keys(before), outputs: equivalents,
+      inputs: [...new Set([...pairs.map(row => row.key), ...["i", "n"].filter(key => values[key as keyof Values] !== undefined), ...(pairs.length ? [] : Object.keys(before))])], outputs: equivalents,
     });
   }
 }

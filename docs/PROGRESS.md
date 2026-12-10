@@ -1,5 +1,16 @@
 # Progreso de EcoSeries
 
+## Segunda etapa · 2026-12-10 · en verificación
+
+- Auditoría inicial: 43 pruebas de motor/API/catálogo y ocho de Chrome correctas. Primera etapa conservada en `62e3b34`. Se mantienen las discrepancias del libro documentadas.
+- Implementados modos sencillo/avanzado, entrada decimal local, limpiar individual, Ctrl+Enter, trazabilidad por paso, sugerencias mínimas condicionadas al rango y duración personalizada de tasas. Se invalidan resultados al editar.
+- IndexedDB mediante Dexie conserva borrador versionado y biblioteca personal con búsqueda, favoritos, duplicado, renombrado y eliminación explícita. Historial de 50 cambios agrupa escritura y conserva deshacer/rehacer sin capturar Ctrl+Z de los campos.
+- React Flow representa pasos ejecutados. ECharts permite editar el calendario con conversión explícita a tramos. Comparación y sensibilidad utilizan `/api/solve/batch` (40 escenarios, tasa y plazo explícitos).
+- Importación por patrones, tablas CSV/TSV/XLSX y JSON con vista previa. Exportaciones PDF, XLSX, JSON y portapapeles implementadas, pendientes de terminar la verificación real de navegador y revisión visual del PDF.
+- Verificación actual: 58 pruebas Vitest/Supertest correctas. Typecheck y lint se repiten tras las últimas correcciones. Pruebas nuevas de Chrome en ejecución.
+- Dependencias: se actualizaron `unzipper` a 0.12.5 y `uuid` a 11.1.1 mediante overrides compatibles con las APIs usadas por ExcelJS. Quedan cinco avisos moderados transitivos, se revisará su alcance al cierre.
+- Pendiente de cierre: revisar PDF y Excel descargados, corregir fallos de interacción, ampliar pruebas de persistencia/accesibilidad, build y evaluación offline. Resolver sigue requiriendo API local; no se implementó service worker ni segundo motor.
+
 ## Entrega local · 2026-12-03
 
 - Monorepo operativo con React y Vite, API Express y contratos Zod de entrada y salida. `npm ci` reproduce la instalación sobre Node 22.18+.

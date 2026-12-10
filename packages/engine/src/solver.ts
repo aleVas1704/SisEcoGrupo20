@@ -4,9 +4,10 @@ import { analyze, explainLinear, financial } from "./linear.ts";
 import { addStep, close, discountedFlows, limits, mathNumber, substitution, tolerance } from "./math.ts";
 import { searchRates, type Root } from "./numerical.ts";
 import { solveScheduled } from "./scheduled.ts";
+import { assist } from "./assistance.ts";
 
-export function effectiveRate(rate: RateDefinition, destination: PaymentPeriod): number {
-  const ratio = periods[destination] / periods[rate.period];
+export function effectiveRate(rate: RateDefinition, destination: PaymentPeriod, paymentMonths?: number): number {
+  const ratio = (destination === "custom" ? paymentMonths! : periods[destination]) / (rate.period === "custom" ? rate.months! : periods[rate.period]);
   if (rate.kind === "continuous") return Math.expm1(rate.value * ratio);
   const m = rate.kind === "nominal" ? rate.compounds : 1;
   if (!m || rate.value / m <= -1) return NaN;
@@ -272,6 +273,18 @@ function finishSimple(result: SolveResponse, values: Values, numerical: Values, 
     } else {
       result.cashFlows = rows;
       const final = rows.at(-1)!;
+      const independent = (label: string, expected: number | undefined, actual: number) => {
+        if (expected === undefined || !Number.isFinite(actual)) return;
+        const tol = tolerance(expected, actual, absolute);
+        result.verification.push({ label, expected, actual, tolerance: tol, passed: Math.abs(expected-actual) <= tol });
+      };
+      independent("S por suma de pagos", values.S, series.reduce((a,b) => a+b,0));
+      independent("Último pago frente al calendario", values.Xn, series.at(-1)!);
+      if (i !== undefined) {
+        independent("F descontado frente a P", values.P, (values.F ?? NaN)/(1+i)**n);
+        const unitPresent = rows.reduce((sum,row) => sum + (row.t >= (advance ? 0 : 1) && row.t < (advance ? n : n+1) ? (1+i)**(-row.t) : 0),0);
+        independent("Anualidad equivalente frente a sumatoria", values.Ae, (final.presentAccumulated ?? NaN)/unitPresent);
+      }
       for (const [key, actual] of [["P", final.presentAccumulated], ["F", final.futureAccumulated]] as const) {
         const expected = values[key];
         if (actual === null || expected === undefined) continue;
@@ -288,7 +301,7 @@ function finishSimple(result: SolveResponse, values: Values, numerical: Values, 
   return finalize(result, values, numerical);
 }
 
-export function solve(input: unknown): SolveResponse {
+function solveCore(input: unknown): SolveResponse {
   const result: SolveResponse = {
     status: "insufficient", known: {}, derived: {}, missing: [...variables], provenance: {}, steps: [],
     cashFlows: [], metrics: {}, warnings: [], alternatives: [], verification: [], limits,
@@ -308,14 +321,14 @@ export function solve(input: unknown): SolveResponse {
   result.known = { ...v };
   if (request.rate && request.paymentPeriod) {
     const rate = request.rate;
-    const i = effectiveRate(rate, request.paymentPeriod);
+    const i = effectiveRate(rate, request.paymentPeriod, request.paymentMonths);
     if (!Number.isFinite(i) || i <= -1 || (v.i !== undefined && !close(v.i, i))) {
       result.status = Number.isFinite(i) && i > -1 ? "inconsistent" : "invalid";
       result.warnings.push({ code: "rate", severity: "error", message: "La tasa cotizada no es convertible o contradice la tasa efectiva ingresada." });
       return finalize(result, v);
     }
     v.i ??= i;
-    const ratio = periods[request.paymentPeriod] / periods[rate.period];
+    const ratio = (request.paymentPeriod === "custom" ? request.paymentMonths! : periods[request.paymentPeriod]) / (rate.period === "custom" ? rate.months! : periods[rate.period]);
     const m = rate.kind === "nominal" ? rate.compounds! : 1;
     addStep(result.steps, {
       ruleId: "rate", title: "Convertir la tasa a la frecuencia de pago",
@@ -329,4 +342,10 @@ export function solve(input: unknown): SolveResponse {
   return request.mode === "simple"
     ? solveSimple(request, v, result)
     : finalize(result, solveScheduled(request, v, result));
+}
+
+export function solve(input: unknown): SolveResponse {
+  const result = solveCore(input);
+  const parsed = solveRequestSchema.safeParse(input);
+  return parsed.success ? assist(parsed.data, result) : result;
 }
