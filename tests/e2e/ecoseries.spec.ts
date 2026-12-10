@@ -80,6 +80,7 @@ test("descarta respuestas antiguas y conserva la edición ante fallos", async ({
 
 test("construye una serie diferida con resolución manual", async ({ page }) => {
   await page.goto("/");
+  await page.getByLabel("Modo avanzado", { exact: true }).check();
   await page.getByLabel("Tiempo real", { exact: true }).uncheck();
   await page.getByLabel("Modelo", { exact: true }).selectOption("segmented");
   await page.getByLabel("Tasa efectiva (%)", { exact: true }).fill("10");

@@ -1,5 +1,18 @@
 # Catálogo de reutilización de componentes
 
+## Segunda etapa
+
+| Composición | Origen y ejemplo consultado | Licencia, alternativa y motivo |
+|---|---|---|
+| Herramientas y modos | [React-Bootstrap Tabs](https://react-bootstrap.github.io/docs/components/tabs/), Accordion, Form, Alert y Modal existentes | MIT. Se componen los controles instalados, conservando el CSS aprobado. Evita crear navegación, formularios y diálogos propios. |
+| Dependencias matemáticas | [React Flow ejemplos](https://reactflow.dev/examples), [repositorio y licencia](https://github.com/xyflow/xyflow/blob/main/LICENSE) | MIT. Nodos estándar, Controls y Background, composición por pasos. Alternativa descartada: motor SVG propio. |
+| Editor y escenarios | [ECharts eventos](https://echarts.apache.org/handbook/en/concepts/event/) | Apache-2.0. Click de barras, series line y bar existentes. Alternativa: arrastre, pospuesto para evitar cambios involuntarios. |
+| Biblioteca local | [Dexie React](https://dexie.org/docs/Tutorial/React) | Apache-2.0. IndexedDB versionada sin servidor ni cuentas. Alternativa: localStorage, reservado a preferencias pequeñas. |
+| Tablas importadas | [Papa Parse](https://www.papaparse.com/docs), [ExcelJS](https://github.com/exceljs/exceljs) | MIT. CSV con comillas y delimitador explícito, XLSX de valores numéricos. Evita parser CSV propio. |
+| Informe académico | [jsPDF](https://github.com/parallax/jsPDF), [AutoTable](https://github.com/simonbengtsson/jsPDF-AutoTable), [html-to-image](https://github.com/bubkoo/html-to-image), KaTeX existente | MIT. AutoTable pagina filas, KaTeX renderiza fórmulas y html-to-image conserva los glifos. Alternativa: impresión del navegador, sin descarga PDF directa. |
+
+Las herramientas pesadas se cargan mediante importación dinámica. No se incorporaron Zustand, TanStack Query ni React Hook Form porque el estado y el formulario existentes permiten estas extensiones sin duplicar dependencias.
+
 La interfaz React reutiliza las clases de la maqueta mediante la importación del CSS aprobado. Los componentes interactivos delegan su comportamiento a las bibliotecas indicadas.
 
 | Necesidad | Reutilizar | Fuente oficial |

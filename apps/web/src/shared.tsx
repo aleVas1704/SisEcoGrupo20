@@ -8,12 +8,17 @@ export const labels: Record<VariableKey, string> = {
   P: "Valor presente", F: "Valor futuro", Ae: "Anualidad equivalente", Xn: "Último pago", S: "Suma sin interés",
 };
 export const periodLabels: Record<PaymentPeriod, string> = {
-  month: "Mensual", bimonth: "Bimestral", quarter: "Trimestral", fourMonth: "Cuatrimestral", semester: "Semestral", year: "Anual",
+  month: "Mensual", bimonth: "Bimestral", quarter: "Trimestral", fourMonth: "Cuatrimestral", semester: "Semestral", year: "Anual", custom: "Personalizada",
 };
 const numberFormat = new Intl.NumberFormat("es-BO", { maximumFractionDigits: 2 });
-const moneyFormat = new Intl.NumberFormat("es-BO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+let moneyFormat = new Intl.NumberFormat("es-BO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+let monetarySymbol = "$";
+export function configurePresentation(digits: number, symbol: string, locale: string) {
+  moneyFormat = new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  monetarySymbol = symbol;
+}
 const rateFormat = new Intl.NumberFormat("es-BO", { style: "percent", maximumFractionDigits: 8 });
-export const money = (value: number | null | undefined) => value == null ? "—" : "$ " + moneyFormat.format(Object.is(value, -0) ? 0 : value);
+export const money = (value: number | null | undefined) => value == null ? "—" : monetarySymbol + " " + moneyFormat.format(Object.is(value, -0) ? 0 : value);
 export const format = (key: VariableKey, value: number | undefined) =>
   value === undefined ? "—" : key === "i" ? rateFormat.format(value) : key === "n" ? numberFormat.format(value) : money(value);
 export const Icon = ({ name }: { name: string }) => <i className={"bi bi-" + name} aria-hidden="true" />;

@@ -9,7 +9,7 @@ import { money } from "./shared";
 use([BarChart, GridComponent, LegendComponent, TooltipComponent, DataZoomComponent, AriaComponent, CanvasRenderer]);
 const axisNumber = new Intl.NumberFormat("es-BO", { maximumSignificantDigits: 6 });
 
-export default function FlowCanvas({ rows, theme, unit }: { rows: CashFlow[]; theme: string; unit: string }) {
+export default function FlowCanvas({ rows, theme, unit, onSelect }: { rows: CashFlow[]; theme: string; unit: string; onSelect?: (t: number) => void }) {
   const element = useRef<HTMLDivElement>(null);
   const instance = useRef<EChartsType>();
   useEffect(() => {
@@ -20,6 +20,12 @@ export default function FlowCanvas({ rows, theme, unit }: { rows: CashFlow[]; th
     observer.observe(element.current);
     return () => { observer.disconnect(); chart.dispose(); instance.current = undefined; };
   }, []);
+  useEffect(() => {
+    const chart = instance.current;
+    const click = (params: { name?: string }) => { if (params.name !== undefined) onSelect?.(Number(params.name)); };
+    chart?.on("click", click);
+    return () => { chart?.off("click", click); };
+  }, [onSelect]);
   useEffect(() => {
     if (!instance.current) return;
     const style = getComputedStyle(document.body);

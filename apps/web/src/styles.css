@@ -80,3 +80,12 @@
   .procedure-controls .btn { flex: 1 1 auto; }
   #calculadora, #procedimiento, #flujo { scroll-margin-top: 125px; }
 }
+.resolution-tree { --xy-node-background-color-default: var(--panel); --xy-node-color-default: var(--ink); --xy-node-border-default: 1px solid var(--b); --xy-controls-button-background-color-default: var(--panel); --xy-controls-button-color-default: var(--ink); }
+.resolution-tree .react-flow__node { font-family: inherit; font-size: 12px; }
+.report-formula, .report-formula * { color: #111 !important; text-shadow: none !important; }
+.import-preview { max-height: 300px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.nav-tabs { flex-wrap: wrap; border-color: var(--line); }
+.nav-tabs .nav-link { color: var(--muted); }
+.nav-tabs .nav-link.active { color: var(--ink); background: var(--panel); border-color: var(--line); }
+.btn:focus-visible, .form-control:focus-visible, .form-select:focus-visible { outline: 2px solid var(--a); outline-offset: 3px; }
+@media (pointer: coarse) { .btn, .form-control, .form-select { min-height: 44px; } }

@@ -1,10 +1,11 @@
 import { lazy, Suspense, useState } from "react";
-import { Accordion, Alert, Button, ButtonGroup, Card, Table } from "react-bootstrap";
+import { Accordion, Alert, Button, ButtonGroup, Card, Modal, Table } from "react-bootstrap";
 import { variables } from "@ecoseries/contracts";
 import type { SolutionStep, SolveResponse, VariableKey } from "@ecoseries/contracts";
 import { Icon, MathText, Panel, format, labels, money } from "./shared";
 
 const FlowCanvas = lazy(() => import("./FlowCanvas"));
+const ResolutionTree = lazy(() => import("./ResolutionTree"));
 const statusLabels: Record<SolveResponse["status"], string> = {
   solved: "Resuelto", partial: "Resolución parcial", insufficient: "Datos insuficientes", inconsistent: "Datos contradictorios",
   multiple: "Varias soluciones", invalid: "Datos inválidos", search_limit: "Límite de búsqueda",
@@ -30,7 +31,7 @@ function Chart({ result, theme, unit }: { result: SolveResponse | undefined; the
 }
 
 function Step({ step, onHelp }: { step: SolutionStep; onHelp: (key: VariableKey) => void }) {
-  return <div className="step solution-step">
+  return <div className="step solution-step" id={"step-" + step.number}>
     <p>{step.explanation}</p>
     {step.inputs.length > 0 && <div className="step-inputs"><span>Datos utilizados</span>
       {step.inputs.map((key, index) => variables.includes(key as VariableKey)
@@ -45,7 +46,9 @@ function Step({ step, onHelp }: { step: SolutionStep; onHelp: (key: VariableKey)
   </div>;
 }
 
-function Procedure({ result, onHelp }: { result: SolveResponse | undefined; onHelp: (key: VariableKey) => void }) {
+function Procedure({ result, onHelp, onFix, focusField, advanced }: { result: SolveResponse | undefined; onHelp: (key: VariableKey) => void; onFix: (key: VariableKey, value: number) => void; focusField: (key: VariableKey) => void; advanced: boolean }) {
+  const [origin, setOrigin] = useState<VariableKey>();
+  const [tree, setTree] = useState(false);
   const [guided, setGuided] = useState(false);
   const [cursor, setCursor] = useState(0);
   const steps = result?.steps ?? [];
@@ -56,15 +59,25 @@ function Procedure({ result, onHelp }: { result: SolveResponse | undefined; onHe
     <div className="line" />
     {result?.warnings.map((warning, i) => <Alert key={i} variant={warning.severity === "error" ? "danger" : warning.severity === "info" ? "secondary" : "warning"} className="solver-alert">
       {warning.message}
+      {warning.severity === "error" && result.status === "inconsistent" && <div><p>Comprueba los valores y las unidades de este conjunto de restricciones. Puedes editar o limpiar un dato para contrastar su valor calculado.</p><div className="d-flex gap-2 flex-wrap">{Object.entries(result.known).map(([key,value]) => <Button key={key} className="soft" onClick={() => focusField(key as VariableKey)}>{key} = {format(key as VariableKey,value)}</Button>)}</div></div>}
     </Alert>)}
     {result && (Object.keys(result.known).length > 0 || Object.keys(result.derived).length > 0) && <dl className="variable-summary">
       {variables.map(key => {
         const source = result.provenance[key];
-        if (!source) return null;
-        return <div key={key}><dt><Button className="soft" size="sm" onClick={() => onHelp(key)}>{key}</Button></dt>
-          <dd>{format(key, result.metrics[key])} <small>· {source === "input" ? "Ingresado" : source === "rule" ? "Deducido" : "Numérico"}</small></dd></div>;
+        return <div key={key}><dt><Button className="soft" size="sm" aria-label={"Origen de " + key} onClick={() => setOrigin(key)}>{key}</Button></dt>
+          <dd>{format(key, result.metrics[key])} <small>· {source === "input" ? "Ingresado" : source === "rule" ? "Deducido" : source === "numerical" ? "Numérico" : result.trace?.[key]?.state ?? "Pendiente"}</small></dd></div>;
       })}
     </dl>}
+    {origin && result && <Modal show onHide={() => setOrigin(undefined)} contentClassName="panel dialog" aria-labelledby="origin-title"><Modal.Header closeButton><Modal.Title id="origin-title">Origen de {origin}</Modal.Title></Modal.Header><Modal.Body>
+      <p>{result.trace?.[origin]?.state} · {format(origin, result.metrics[origin])}</p>
+      {result.trace?.[origin]?.ruleId && <p>Regla {result.trace[origin]!.ruleId} · paso {result.trace[origin]!.step}</p>}
+      <MathText latex={result.trace?.[origin]?.formula ?? ""} /><p>Dependencias · {result.trace?.[origin]?.inputs.join(", ") || "Dato original"}</p>
+      {result.derived[origin] !== undefined && <Button className="primary" onClick={() => { onFix(origin, result.derived[origin]!); setOrigin(undefined); }}>Fijar como dato ingresado</Button>}
+    </Modal.Body></Modal>}
+    {!!result?.assistance?.length && <Accordion className="solver-accordion" defaultActiveKey="missing"><Accordion.Item eventKey="missing"><Accordion.Header>¿Qué información falta?</Accordion.Header><Accordion.Body>
+      {result.assistance.map((item,index) => <div className="mb-2" key={index}><div className="d-flex gap-2 flex-wrap">{item.fields.map(key => <Button className="soft" key={key} onClick={() => focusField(key)}>{labels[key]}</Button>)}</div><small>{item.reason}</small></div>)}
+    </Accordion.Body></Accordion.Item></Accordion>}
+    {advanced && result && <Accordion className="solver-accordion" onSelect={key => setTree(key === "tree")}><Accordion.Item eventKey="tree"><Accordion.Header>Árbol de resolución</Accordion.Header><Accordion.Body>{tree && <Suspense fallback={<p>Cargando árbol…</p>}><ResolutionTree result={result} /></Suspense>}</Accordion.Body></Accordion.Item></Accordion>}
     {result && result.missing.length > 0 && result.cashFlows.length === 0 && <p className="muted">Pendientes: {result.missing.join(", ")}.</p>}
     {step ? <>
       <ButtonGroup size="sm" className="procedure-controls" aria-label="Modo de procedimiento">
@@ -99,8 +112,9 @@ function Procedure({ result, onHelp }: { result: SolveResponse | undefined; onHe
   </Panel>;
 }
 
-export function Results({ result, theme, unit, revision, onHelp, updating }: {
+export function Results({ result, theme, unit, revision, onHelp, updating, onFix, focusField, advanced }: {
   result: SolveResponse | undefined; theme: string; unit: string; revision: number; onHelp: (key: VariableKey) => void; updating: boolean;
+  onFix: (key: VariableKey, value: number) => void; focusField: (key: VariableKey) => void; advanced: boolean;
 }) {
   const loan = result?.metrics.installment !== undefined;
   return <div className="right">
@@ -118,7 +132,7 @@ export function Results({ result, theme, unit, revision, onHelp, updating }: {
       <div>Interés acumulado · {money(result?.metrics.interest)}</div>
     </Card>}
     <Chart result={result} theme={theme} unit={unit} />
-    <Procedure key={revision} result={result} onHelp={onHelp} />
+    <Procedure key={revision} result={result} onHelp={onHelp} onFix={onFix} focusField={focusField} advanced={advanced} />
     <Panel title="Sumatoria en tiempo real" subtitle="Descuento de cada flujo y acumulación" icon="list-ul">
       <div className="tablewrap mt-2" tabIndex={result?.cashFlows.length ? 0 : -1} aria-label="Desplazar tabla de sumatoria">
         {result?.cashFlows.length ? <Table size="sm" className="table-borderless mb-0">

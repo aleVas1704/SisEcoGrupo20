@@ -9,6 +9,7 @@ coverage/
 playwright-report/
 test-results/
 artifacts/visual/
+artifacts/exports/
 *.tsbuildinfo
 references/local/*
 !references/local/.gitkeep

@@ -29,7 +29,7 @@ export function assist(input: SolveRequest, result: SolveResponse): SolveRespons
     const known = new Set<VariableKey>([...Object.keys(available) as VariableKey[], ...fields]);
     let conditional = false;
     for (let round = 0; round < 4; round++) {
-      if (known.has("i") && known.has("n")) {
+      {
         // Values only supply coefficients; contradictory trial RHS cannot affect rank.
         const trial = Object.fromEntries([...known].map(key => [key, available[key] ?? (key === "i" ? .1 : key === "n" ? 5 : 100)]));
         const rank = analyze(trial, input.payments, 0, input.timing === "advance");
@@ -38,6 +38,8 @@ export function assist(input: SolveRequest, result: SolveResponse): SolveRespons
       if (new Set(input.payments.map(p => p.t)).size >= 2) { known.add("A1"); known.add("G"); }
       if (known.has("A1") && known.has("G") && known.has("n")) { known.add("S"); known.add("Xn"); }
       if (known.has("A1") && known.has("G") && known.has("Xn") && available.G !== 0) { known.add("n"); conditional = true; }
+      if (known.has("A1") && known.has("G") && known.has("S") && !(available.A1 === 0 && available.G === 0)) { known.add("n"); conditional = true; }
+      if (known.has("P") && known.has("F") && known.has("i") && available.i !== 0 && available.P !== 0 && available.F !== 0) { known.add("n"); conditional = true; }
       if (known.has("n") && known.has("P") && known.has("F") && available.P !== 0 && available.F !== 0) { known.add("i"); conditional = true; }
       if (known.has("A1") && known.has("G") && known.has("n") && ["P", "F", "Ae"].some(key => known.has(key as VariableKey))) {
         if (!known.has("i") && !(available.A1 === 0 && available.G === 0) && !(available.G === 0 && !known.has("P") && !known.has("F")) && available.n !== 1) {

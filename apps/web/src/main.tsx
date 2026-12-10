@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Alert, Badge, Button, Card, Col, Container, Dropdown, Form, ListGroup, Modal, Nav, Navbar, Row, Spinner } from "react-bootstrap";
+import { Accordion, Alert, Badge, Button, Card, Col, Container, Dropdown, Form, ListGroup, Modal, Nav, Navbar, Row, Spinner } from "react-bootstrap";
 import type { DictionaryEntry, Exercise, Formula, SolveInput, SolveResponse } from "@ecoseries/contracts";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
@@ -9,7 +9,12 @@ import "../../../references/approved-custom.css";
 import "./styles.css";
 import { Calculator, emptyDraft, exerciseDraft, hasData, serialize, type Draft } from "./Calculator";
 import { Results } from "./Results";
-import { Icon, MathText, periodLabels, request, useResource } from "./shared";
+import { configurePresentation, Icon, MathText, periodLabels, request, useResource } from "./shared";
+import { ENGINE_VERSION } from "@ecoseries/contracts";
+import { useDraftHistory } from "./history";
+import { db, preference, savePreference, validateSaved, type SavedExercise } from "./storage";
+const PersonalLibrary = lazy(() => import("./PersonalLibrary"));
+const AdvancedTools = lazy(() => import("./AdvancedTools"));
 
 const themes = { aurora: "Amarillo / tinta", cyber: "Turquesa / tinta", plasma: "Rojo / carbón", copper: "Crema / azul" };
 type Theme = keyof typeof themes;
@@ -163,8 +168,18 @@ function Resources({ dialog, symbol, onClose, onLoad, dictionary, formulas, libr
 }
 
 function App() {
-  const [theme, setTheme] = useState<Theme>("aurora");
-  const [draft, setDraft] = useState(emptyDraft);
+  const [theme, setTheme] = useState<Theme>(() => { const value = preference("theme", "aurora"); return value in themes ? value as Theme : "aurora"; });
+  const history = useDraftHistory();
+  const { draft } = history;
+  const [advanced, setAdvanced] = useState(() => preference("advanced", "false") === "true");
+  const [personal, setPersonal] = useState(false);
+  const [recovery, setRecovery] = useState<SavedExercise>();
+  const [storageReady, setStorageReady] = useState(false);
+  const [storageError, setStorageError] = useState("");
+  const [digits, setDigits] = useState(() => { const n=Number(preference("digits","2")); return Number.isInteger(n) && n>=0 && n<=10 ? n : 2; });
+  const [currency, setCurrency] = useState(() => preference("currency","$"));
+  const [locale, setLocale] = useState(() => preference("locale","es-BO") === "en-US" ? "en-US" : "es-BO");
+  configurePresentation(digits,currency,locale);
   const [result, setResult] = useState<SolveResponse>();
   const [revision, setRevision] = useState(0);
   const [formVersion, setFormVersion] = useState(0);
@@ -180,7 +195,15 @@ function App() {
   const dictionary = useResource<DictionaryEntry[]>("/api/dictionary");
   const formulas = useResource<Formula[]>("/api/formulas");
   const library = useResource<ExerciseSummary[]>("/api/exercises");
-  const selectTheme = (value: Theme) => { document.body.dataset.theme = value; setTheme(value); };
+  const selectTheme = (value: Theme) => { setTheme(value); savePreference("theme", value); };
+  useEffect(() => { document.body.dataset.theme = theme; }, [theme]);
+  useEffect(() => { savePreference("advanced", String(advanced)); }, [advanced]);
+  useEffect(() => { void db.exercises.get("autosave").then(saved => { if (saved) { validateSaved(saved); setRecovery(saved); } else setStorageReady(true); }).catch(() => { setStorageError("No se pudo recuperar la sesión local."); setStorageReady(true); }); }, []);
+  useEffect(() => {
+    if (!storageReady) return;
+    const timer = window.setTimeout(() => { void db.exercises.put({ id: "autosave", version: 1, title: "Última sesión", updated: Date.now(), favorite: 0, draft, advanced }).catch(() => setStorageError("No se pudo guardar automáticamente. Exporta una copia JSON.")); }, 400);
+    return () => clearTimeout(timer);
+  }, [draft, advanced, storageReady]);
 
   const cancel = () => { sequence.current++; abort.current?.abort(); };
   const run = async (data: Draft) => {
@@ -189,7 +212,7 @@ function App() {
     const parsed = serialize(data);
     if (!parsed.success) {
       const first = parsed.error.issues[0];
-      setError(first?.path.length ? "Revisa el valor o completa los campos de «" + String(first.path[0]) + "»." : "Revisa los datos de entrada.");
+      setError(first?.path.join(".") === "known.n" ? "El número de pagos debe ser entero entre 1 y 600. Valor ingresado: " + data.known.n : "Revisa «" + (first?.path.join(" · ") ?? "datos") + "». Completa el campo con un número válido y sus unidades.");
       setBusy(false); setResult(undefined);
       return;
     }
@@ -223,13 +246,14 @@ function App() {
   useEffect(() => () => { abort.current?.abort(); }, []);
   const change = (next: Draft) => {
     cancel();
-    const updating = live && hasData(next) && next.mode === draft.mode && result !== undefined;
-    setBusy(updating); setError("");
-    if (!updating) setResult(undefined);
-    setDraft(next);
+    demoSequence.current++;
+    setBusy(false); setError(""); setResult(undefined);
+    history.change(next);
+    if (next.mode !== "simple") setAdvanced(true);
   };
   const clear = () => { demoSequence.current++; change(emptyDraft()); setExercise(undefined); setFormVersion(previous => previous + 1); };
   const load = (entry: Exercise, input: SolveInput) => {
+    if (input.mode !== "simple") setAdvanced(true);
     change(exerciseDraft(input));
     setExercise(entry); setDialog(undefined);
     setFormVersion(previous => previous + 1);
@@ -259,13 +283,31 @@ function App() {
         <h2>Mesa de análisis financiero</h2><Button className="soft" onClick={() => void demo()}><Icon name="stars" /> Cargar demo</Button>
       </div>
       {exercise && <p className="muted exercise-caption"><strong>{exercise.title}</strong> · p. {exercise.page}. {exercise.description}</p>}
+      <div className="d-flex flex-wrap gap-2 align-items-center mb-3">
+        <Form.Check type="switch" id="advanced-mode" label="Modo avanzado" checked={advanced} onChange={e => setAdvanced(e.target.checked)} />
+        <Button className="soft" disabled={!history.canUndo} onClick={() => { cancel(); setBusy(false); setError(""); setResult(undefined); history.undo(); }}>Deshacer</Button>
+        <Button className="soft" disabled={!history.canRedo} onClick={() => { cancel(); setBusy(false); setError(""); setResult(undefined); history.redo(); }}>Rehacer</Button>
+        <Button className="soft" onClick={() => setPersonal(true)}>Mis ejercicios</Button>
+      </div>
+      {storageError && <Alert variant="warning">{storageError}</Alert>}
+      <Accordion className="solver-accordion mb-3"><Accordion.Item eventKey="display"><Accordion.Header>Presentación y funcionamiento local</Accordion.Header><Accordion.Body>
+        <div className="fields"><Form.Group controlId="display-digits"><Form.Label>Decimales visibles (0–10)</Form.Label><Form.Control type="number" min={0} max={10} value={digits} onChange={e => { const n=Number(e.target.value); if (Number.isInteger(n) && n>=0 && n<=10) { setDigits(n); savePreference("digits",String(n)); } }} /></Form.Group>
+        <Form.Group controlId="display-currency"><Form.Label>Símbolo monetario</Form.Label><Form.Select value={currency} onChange={e => { setCurrency(e.target.value); savePreference("currency",e.target.value); }}>{["$","Bs","USD","u.m."].map(value => <option key={value}>{value}</option>)}</Form.Select></Form.Group>
+        <Form.Group controlId="display-locale"><Form.Label>Formato numérico</Form.Label><Form.Select value={locale} onChange={e => { setLocale(e.target.value); savePreference("locale",e.target.value); }}><option value="es-BO">Bolivia · 1.500,25</option><option value="en-US">Internacional · 1,500.25</option></Form.Select></Form.Group></div>
+        <p className="muted">La presentación conserva la precisión interna. El símbolo no convierte monedas. Motor {ENGINE_VERSION} · resolución mediante API local. Los ejercicios guardados permanecen en este navegador. Sin la API puedes recuperar y editar datos, pero resolver requiere reconexión. La recarga de la interfaz requiere el servidor local.</p>
+      </Accordion.Body></Accordion.Item></Accordion>
+      {recovery && <Alert variant="info">Hay una sesión guardada en este dispositivo. <Button className="soft" onClick={() => { change(validateSaved(recovery)); setAdvanced(recovery.advanced); setRecovery(undefined); setStorageReady(true); }}>Recuperar sesión</Button> <Button className="soft" onClick={() => { setRecovery(undefined); setStorageReady(true); }}>Empezar vacío</Button></Alert>}
       <div className="workspace">
-        <Calculator key={formVersion} draft={draft} change={change} onSolve={() => setManual(previous => previous + 1)} onClear={clear}
+        <Calculator key={formVersion} advanced={advanced} draft={draft} change={change} onSolve={() => setManual(previous => previous + 1)} onClear={clear}
           live={live} onLive={value => { if (!value) { cancel(); if (busy) setResult(undefined); setBusy(false); } setLive(value); }}
           busy={busy} error={error} dictionary={dictionary.data} onHelp={help} conflict={result?.status === "inconsistent"} />
-        <Results result={result} theme={theme} unit={draft.paymentPeriod ? periodLabels[draft.paymentPeriod] : ""} revision={revision} onHelp={help} updating={busy} />
+        <Results result={result} theme={theme} unit={draft.paymentPeriod ? periodLabels[draft.paymentPeriod] : ""} revision={revision} onHelp={help} updating={busy} advanced={advanced}
+          onFix={(key, value) => change({ ...draft, known: { ...draft.known, [key]: String(key === "i" ? value * 100 : value) } })}
+          focusField={key => { setAdvanced(true); setTimeout(() => document.getElementById("known-" + key)?.focus(), 0); }} />
       </div>
+      <Suspense fallback={<p>Cargando herramientas…</p>}><AdvancedTools draft={draft} result={result} change={change} theme={theme} /></Suspense>
     </Container>
+    {personal && <Suspense fallback={<p role="status">Cargando biblioteca personal…</p>}><PersonalLibrary draft={draft} advanced={advanced} onClose={() => setPersonal(false)} onLoad={(next, mode) => { change(next); setAdvanced(mode); setExercise(undefined); setFormVersion(v => v+1); }} /></Suspense>}
     {dialog && <Resources key={dialog + symbol} dialog={dialog} symbol={symbol} onClose={() => setDialog(undefined)} onLoad={load}
       dictionary={dictionary} formulas={formulas} library={library} />}
   </div>;

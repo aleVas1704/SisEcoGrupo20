@@ -3,15 +3,19 @@ import { Accordion, Alert, Button, Form, OverlayTrigger, Spinner, Tooltip } from
 import { solveRequestSchema, variables } from "@ecoseries/contracts";
 import type { DictionaryEntry, PaymentPeriod, SolveInput, VariableKey } from "@ecoseries/contracts";
 import { Icon, Panel, labels, periodLabels } from "./shared";
+import { parseNumber } from "./numbers";
 
 type PaymentRow = { id: string; t: string; value: string };
 type SegmentRow = { id: string; start: string; count: string; A1: string; G: string };
 type Raw = Record<string, string>;
 export interface Draft {
+  title?: string;
+  statement?: string;
   mode: SolveInput["mode"];
   timing: "end" | "advance";
   target: VariableKey | "all";
   paymentPeriod: PaymentPeriod | "";
+  paymentMonths?: string;
   known: Partial<Record<VariableKey, string>>;
   payments: PaymentRow[];
   segments: SegmentRow[];
@@ -25,7 +29,7 @@ const rowId = () => crypto.randomUUID();
 const raw = (data: Record<string, string | number | undefined>): Raw =>
   Object.fromEntries(Object.entries(data).filter(([, value]) => value !== undefined).map(([key, value]) => [key, String(value)]));
 const percent = (value: number) => String(Number((value * 100).toPrecision(15)));
-const num = (value: string | undefined) => value === undefined || value.trim() === "" ? undefined : Number(value);
+const num = parseNumber;
 const fraction = (value: string | undefined) => { const n = num(value); return n === undefined ? undefined : n / 100; };
 
 export const emptyDraft = (): Draft => ({
@@ -37,6 +41,7 @@ export function exerciseDraft(input: SolveInput): Draft {
   if (input.mode === "simple") draft.timing = input.timing ?? "end";
   draft.target = input.target ?? "all";
   draft.paymentPeriod = input.paymentPeriod ?? "";
+  if (input.paymentMonths !== undefined) draft.paymentMonths = String(input.paymentMonths);
   if (input.amountTolerance !== undefined) draft.amountTolerance = input.amountTolerance;
   draft.known = Object.fromEntries(variables.flatMap(key => {
     const value = input.known?.[key];
@@ -63,8 +68,10 @@ export function serialize(draft: Draft) {
     mode: draft.mode, target: draft.target, known,
     payments: scheduled ? [] : draft.payments.filter(row => row.t || row.value).map(row => ({ t: num(row.t), value: num(row.value) })),
     ...(draft.paymentPeriod ? { paymentPeriod: draft.paymentPeriod } : {}),
+    ...(draft.paymentPeriod === "custom" ? { paymentMonths: num(draft.paymentMonths) } : {}),
     ...(draft.rate.kind && (draft.rate.value || draft.rate.period) ? { rate: {
       kind: draft.rate.kind, period: draft.rate.period, value: fraction(draft.rate.value),
+      ...(draft.rate.period === "custom" ? { months: num(draft.rate.months) } : {}),
       ...(draft.rate.kind === "nominal" ? { compounds: num(draft.rate.compounds) } : {}),
     } } : {}),
     ...(draft.amountTolerance === undefined ? {} : { amountTolerance: draft.amountTolerance }),
@@ -99,7 +106,7 @@ function NumberField({ label, value, onChange, whole = false }: {
   const id = useId();
   return <Form.Group controlId={id} className="field">
     <Form.Label>{label}</Form.Label>
-    <Form.Control type="number" step={whole ? 1 : "any"} value={value ?? ""} onChange={event => onChange(event.target.value)} />
+    <Form.Control type="text" inputMode={whole ? "numeric" : "decimal"} value={value ?? ""} onChange={event => onChange(event.target.value)} />
   </Form.Group>;
 }
 const periods = Object.entries(periodLabels).map(([value, name]) => <option key={value} value={value}>{name}</option>);
@@ -114,10 +121,11 @@ function SmallSelect({ label, value, onChange, children }: {
   </Form.Group>;
 }
 
-export function Calculator({ draft, change, onSolve, onClear, live, onLive, busy, error, dictionary, onHelp, conflict }: {
+export function Calculator({ draft, change, onSolve, onClear, live, onLive, busy, error, dictionary, onHelp, conflict, advanced }: {
   draft: Draft; change: (draft: Draft) => void; onSolve: () => void; onClear: () => void;
   live: boolean; onLive: (value: boolean) => void; busy: boolean; error: string;
   dictionary?: DictionaryEntry[] | undefined; onHelp: (symbol: string) => void; conflict: boolean;
+  advanced: boolean;
 }) {
   const simple = draft.mode === "simple";
   const setRaw = (group: "rate" | "revenue" | "schedule" | "loan", key: string, value: string) =>
@@ -125,9 +133,9 @@ export function Calculator({ draft, change, onSolve, onClear, live, onLive, busy
   const rawField = (group: "rate" | "revenue" | "schedule" | "loan", key: string, label: string, whole = false) =>
     <NumberField key={key} label={label} value={draft[group][key]} whole={whole} onChange={value => setRaw(group, key, value)} />;
   return <Panel title="Variables de entrada" subtitle="Completa solo los datos conocidos." icon="sliders">
-    <Form className="solver-form" noValidate onSubmit={event => { event.preventDefault(); onSolve(); }}>
+    <Form className="solver-form" noValidate onKeyDown={event => { if ((event.ctrlKey || event.metaKey) && event.key === "Enter") { event.preventDefault(); onSolve(); } }} onSubmit={event => { event.preventDefault(); onSolve(); }}>
       <div className="fields">
-        {(simple ? variables : ["i"] as const).map(key => <Form.Group className="field" key={key} controlId={"known-" + key}>
+        {(simple ? variables.filter(key => advanced || ["A1", "G", "i", "n", draft.target].includes(key) || !!draft.known[key]) : ["i"] as const).map(key => <Form.Group className="field" key={key} controlId={"known-" + key}>
           <div className="field-label">
             <Form.Label>{labels[key]}{key === "i" ? " (%)" : ""}</Form.Label>
             <OverlayTrigger placement="top" trigger={["hover", "focus"]} overlay={<Tooltip id={"help-" + key}>
@@ -138,10 +146,11 @@ export function Calculator({ draft, change, onSolve, onClear, live, onLive, busy
           </div>
           <div className="input-wrap">
             <b aria-hidden="true">{key}</b>
-            <Form.Control type="number" step={key === "n" ? 1 : "any"} value={draft.known[key] ?? ""}
+            <Form.Control type="text" inputMode={key === "n" ? "numeric" : "decimal"} value={draft.known[key] ?? ""}
               isInvalid={conflict && Boolean(draft.known[key])}
               onChange={event => change({ ...draft, known: { ...draft.known, [key]: event.target.value } })} />
           </div>
+          {draft.known[key] && <div className="muted small">Interpretado como {Number.isFinite(num(draft.known[key])) ? String(num(draft.known[key])) : "valor inválido"} {key === "i" ? "%" : key === "n" ? "pagos" : "u.m."} <Button className="soft" size="sm" aria-label={"Limpiar " + labels[key]} onClick={() => change({ ...draft, known: { ...draft.known, [key]: "" } })}>×</Button></div>}
         </Form.Group>)}
       </div>
       <div className="line" />
@@ -153,13 +162,14 @@ export function Calculator({ draft, change, onSolve, onClear, live, onLive, busy
           <option value="all">Todas las posibles</option>
           {(simple ? variables : ["P", "F", "Ae", "S", "i", "n"] as const).map(key => <option key={key} value={key}>{labels[key]}</option>)}
         </SmallSelect>
-        <SmallSelect label="Modelo" value={draft.mode} onChange={value => change({ ...draft, mode: value as Draft["mode"], target: "all", segments: [] })}>
+        {advanced && <SmallSelect label="Modelo" value={draft.mode} onChange={value => change({ ...draft, mode: value as Draft["mode"], target: "all" })}>
           <option value="simple">Gradiente simple</option><option value="segmented">Serie por tramos</option><option value="loan">Préstamo</option>
-        </SmallSelect>
+        </SmallSelect>}
       </div>
       {draft.mode === "segmented" && <div className="fields mt-3">
         {rawField("schedule", "horizon", "Horizonte", true)}{rawField("schedule", "focal", "Fecha focal", true)}
       </div>}
+      {draft.paymentPeriod === "custom" && <NumberField label="Meses por pago" value={draft.paymentMonths} onChange={value => change({ ...draft, paymentMonths: value })} />}
       {draft.mode === "loan" && <div className="fields mt-3">
         {rawField("loan", "principal", "Capital prestado")}{rawField("loan", "term", "Plazo contractual", true)}
         {rawField("loan", "settlement", "Periodo de liquidación", true)}
@@ -168,7 +178,7 @@ export function Calculator({ draft, change, onSolve, onClear, live, onLive, busy
         </SmallSelect>
       </div>}
       <div className="line" />
-      <Accordion className="solver-accordion" alwaysOpen defaultActiveKey={[
+      {advanced && <Accordion className="solver-accordion" alwaysOpen defaultActiveKey={[
         ...(draft.payments.length ? ["payments"] : []), ...(draft.rate.kind ? ["rate"] : []),
         ...(draft.segments.length ? ["segments"] : []), ...(Object.keys(draft.revenue).length ? ["revenue"] : []),
         ...(draft.timing === "advance" ? ["timing"] : []),
@@ -205,6 +215,7 @@ export function Calculator({ draft, change, onSolve, onClear, live, onLive, busy
                 <option value="">Seleccionar</option>{periods}
               </SmallSelect>
               {draft.rate.kind === "nominal" && rawField("rate", "compounds", "Capitalizaciones por periodo", true)}
+              {draft.rate.period === "custom" && rawField("rate", "months", "Meses de cotización")}
             </>}
           </Accordion.Body>
         </Accordion.Item>
@@ -229,7 +240,8 @@ export function Calculator({ draft, change, onSolve, onClear, live, onLive, busy
             <Button type="button" className="soft" onClick={() => change({ ...draft, segments: [...draft.segments, { id: rowId(), start: "", count: "", A1: "", G: "" }] })}>Agregar tramo</Button>
           </Accordion.Body>
         </Accordion.Item>}
-      </Accordion>
+      </Accordion>}
+      <p className="muted small">Ctrl+Enter para resolver. Se acepta 1.500,25 o 1500.25. Un separador aislado se interpreta como decimal.</p>
       <div className="actions">
         <Button type="submit" className="primary">{busy ? <Spinner size="sm" role="status" aria-label="Calculando" /> : <Icon name="stars" />} Resolver</Button>
         <Button type="button" className="soft" title="Limpiar datos" aria-label="Limpiar datos" onClick={onClear}><Icon name="arrow-counterclockwise" /></Button>
