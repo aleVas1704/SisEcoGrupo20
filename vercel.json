@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "npm ci",
-  "buildCommand": "npm run build -w @ecoseries/web",
+  "buildCommand": "npx esbuild apps/api/src/app.ts --bundle --platform=node --format=esm --external:express --outfile=api-bundle/app.mjs && npm run build -w @ecoseries/web",
   "outputDirectory": "apps/web/dist"
 }
