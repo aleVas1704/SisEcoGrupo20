@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { app } from "../api-bundle/app.mjs";
+import { app } from "../server-bundle/app.cjs";
 
 export default function handler(request: Request, response: Response) {
   const path = request.url ?? "/";
