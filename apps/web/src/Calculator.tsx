@@ -121,9 +121,9 @@ function SmallSelect({ label, value, onChange, children }: {
   </Form.Group>;
 }
 
-export function Calculator({ draft, change, onSolve, onClear, live, onLive, busy, error, dictionary, onHelp, conflict, advanced }: {
+export function Calculator({ draft, change, onSolve, onClear, busy, error, dictionary, onHelp, conflict, advanced }: {
   draft: Draft; change: (draft: Draft) => void; onSolve: () => void; onClear: () => void;
-  live: boolean; onLive: (value: boolean) => void; busy: boolean; error: string;
+  busy: boolean; error: string;
   dictionary?: DictionaryEntry[] | undefined; onHelp: (symbol: string) => void; conflict: boolean;
   advanced: boolean;
 }) {
@@ -132,7 +132,11 @@ export function Calculator({ draft, change, onSolve, onClear, live, onLive, busy
     change({ ...draft, [group]: { ...draft[group], [key]: value } });
   const rawField = (group: "rate" | "revenue" | "schedule" | "loan", key: string, label: string, whole = false) =>
     <NumberField key={key} label={label} value={draft[group][key]} whole={whole} onChange={value => setRaw(group, key, value)} />;
-  return <Panel title="Variables de entrada" subtitle="Completa solo los datos conocidos." icon="sliders">
+  return <Panel title="Variables de entrada" subtitle="Completa solo los datos conocidos." icon="sliders" aside={
+    <OverlayTrigger placement="top" trigger={["hover", "focus"]} overlay={<Tooltip id="reset-values-tooltip">Restablecer valores</Tooltip>}>
+      <Button type="button" className="soft" aria-label="Restablecer valores" onClick={onClear}><Icon name="arrow-counterclockwise" /></Button>
+    </OverlayTrigger>
+  }>
     <Form className="solver-form" noValidate onKeyDown={event => { if ((event.ctrlKey || event.metaKey) && event.key === "Enter") { event.preventDefault(); onSolve(); } }} onSubmit={event => { event.preventDefault(); onSolve(); }}>
       <div className="fields">
         {(simple ? variables.filter(key => advanced || ["A1", "G", "i", "n", draft.target].includes(key) || !!draft.known[key]) : ["i"] as const).map(key => <Form.Group className="field" key={key} controlId={"known-" + key}>
@@ -241,14 +245,8 @@ export function Calculator({ draft, change, onSolve, onClear, live, onLive, busy
           </Accordion.Body>
         </Accordion.Item>}
       </Accordion>}
-      <p className="muted small">Ctrl+Enter para resolver. Se acepta 1.500,25 o 1500.25. Un separador aislado se interpreta como decimal.</p>
       <div className="actions">
-        <Button type="submit" className="primary">{busy ? <Spinner size="sm" role="status" aria-label="Calculando" /> : <Icon name="stars" />} Resolver</Button>
-        <Button type="button" className="soft" title="Limpiar datos" aria-label="Limpiar datos" onClick={onClear}><Icon name="arrow-counterclockwise" /></Button>
-      </div>
-      <div className="section-head solver-footer">
-        <span className="muted">{knownCount(draft)} datos ingresados</span>
-        <Form.Check id="live" label="Tiempo real" checked={live} onChange={event => onLive(event.target.checked)} />
+        {busy && <Spinner size="sm" role="status" aria-label="Calculando" />}
       </div>
       {error && <Alert className="mt-3 mb-0" variant="warning" role="alert">{error}</Alert>}
     </Form>

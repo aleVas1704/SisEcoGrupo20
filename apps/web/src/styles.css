@@ -93,3 +93,178 @@
 .nav-tabs .nav-link.active { color: var(--ink); background: var(--panel); border-color: var(--line); }
 .btn:focus-visible, .form-control:focus-visible, .form-select:focus-visible { outline: 2px solid var(--a); outline-offset: 3px; }
 @media (pointer: coarse) { .btn, .form-control, .form-select { min-height: 44px; } }
+
+/* Shared spacing for the existing page sections and calculator modules. */
+.main {
+  --space-unit: 8px;
+  --space-module: calc(2 * var(--space-unit));
+  --space-card: calc(3 * var(--space-unit));
+  --space-section: calc(4 * var(--space-unit));
+}
+.main > .modules { margin-block: var(--space-section); }
+.module-grid {
+  --bs-gutter-x: var(--space-module);
+  --bs-gutter-y: 0px;
+  row-gap: var(--space-module);
+  align-items: stretch;
+}
+.module-grid > * { min-width: 0; }
+.module-card .card-body { padding: var(--space-card); }
+.module-card .module-top { gap: var(--space-unit); margin-bottom: var(--space-module); }
+.module-card h3 { min-height: 2lh; margin-bottom: var(--space-module); }
+.module-card p { min-height: 3lh; margin-bottom: var(--space-module); }
+.module-card .module-foot { gap: var(--space-unit); padding: var(--space-module) 0 0; }
+.workspace, .workspace > .right, .workspace .metrics { gap: var(--space-module); }
+.workspace .panel { padding: var(--space-card); }
+.workspace .metric { padding: var(--space-module); }
+.main > .solver-accordion.panel { margin-top: var(--space-section) !important; padding: var(--space-card); }
+@media (max-width: 575px) {
+  .module-card h3, .module-card p { min-height: 0; }
+}
+
+.exercise-tools.panel { border: 1px solid var(--line); }
+.exercise-tools > .accordion-item { border: 0; background: transparent; }
+.exercise-tools > .accordion-item > .accordion-header .accordion-button {
+  padding: var(--space-module);
+  border-radius: 10px;
+  box-shadow: none;
+  background: var(--panel);
+}
+.exercise-tools > .accordion-item > .accordion-collapse > .accordion-body {
+  padding: var(--space-module) 0 0;
+}
+.exercise-tools #exercise-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
+  gap: var(--space-unit);
+  border: 0;
+  margin: 0;
+}
+.exercise-tools #exercise-tools .nav-item { min-width: 0; }
+.exercise-tools #exercise-tools .nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-module);
+  width: 100%;
+  height: 100%;
+  min-height: 56px;
+  padding: var(--space-module);
+  margin: 0;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--panel);
+}
+.exercise-tools #exercise-tools .nav-link::after {
+  content: "";
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  background: var(--bs-accordion-btn-icon) center / contain no-repeat;
+  filter: brightness(0) invert(.8);
+}
+.exercise-tools #exercise-tools .nav-link.active::after { transform: rotate(180deg); }
+.exercise-tools #exercise-tools .nav-link:hover,
+.exercise-tools #exercise-tools .nav-link.active {
+  background: var(--surface);
+  border-color: color-mix(in srgb, var(--a) 30%, var(--line));
+}
+.exercise-tools #exercise-tools .nav-link:focus-visible {
+  outline: 2px solid var(--a);
+  outline-offset: 2px;
+}
+.exercise-tools .tab-content { padding-top: var(--space-card); }
+.exercise-tools .exercise-export { display: grid; gap: var(--space-module); }
+.exercise-tools .exercise-export .form-label { margin-bottom: var(--space-unit); }
+.exercise-tools .exercise-export-actions { display: grid; }
+.exercise-tools .exercise-export .form-control,
+.exercise-tools .exercise-export-actions > .btn { width: 100%; min-height: 44px; }
+.exercise-tools .exercise-export > p,
+.exercise-tools .exercise-export > .alert { margin: 0; }
+
+.workspace > .right {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+}
+.workspace > .right > :not(.resolution-panels) { flex-shrink: 0; }
+.resolution-panels {
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: var(--space-module);
+  flex: 1 1 0;
+  min-height: calc(400px + var(--space-module));
+  min-width: 0;
+}
+.resolution-panels > .panel {
+  min-height: 0;
+  overflow: auto;
+}
+.resolution-panels > .panel > * { flex-shrink: 0; }
+.resolution-panels .tablewrap { max-height: none; }
+.resolution-placeholder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-module);
+  padding-block: var(--space-module);
+}
+.resolution-placeholder .placeholder {
+  min-height: 8px;
+  border-radius: 4px;
+  color: var(--muted);
+  opacity: .12;
+  cursor: default;
+}
+
+.modal-dialog.resource-modal {
+  width: min(96vw, var(--resource-width));
+  max-width: none;
+  margin-inline: auto;
+}
+.resource-modal--dictionary { --resource-width: 820px; }
+.resource-modal--formulas { --resource-width: 900px; }
+.resource-modal--library { --resource-width: 1000px; }
+.resource-modal .modal-content.dialog {
+  width: 100%;
+  max-height: 85vh;
+  max-height: 85dvh;
+  padding: 24px;
+  overflow: hidden;
+}
+.resource-modal .dialog > .section-head {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 16px;
+}
+.resource-modal .section-head .modal-title { min-width: 0; overflow-wrap: anywhere; }
+.resource-modal .section-head > .btn { flex-shrink: 0; }
+.resource-modal .resource-body {
+  min-height: 0;
+  padding: 0 8px 0 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.resource-modal .resource-entry { min-width: 0; padding-block: 16px; overflow-wrap: anywhere; }
+.resource-modal .resource-entry > :last-child { margin-bottom: 0; }
+.resource-modal .formula, .resource-modal .math-text { min-width: 0; max-width: 100%; }
+.resource-modal .math-text { overflow-x: auto; padding-block: 8px; }
+.resource-modal .resource-search { margin: 0 0 16px; }
+.resource-modal--library .list-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.resource-modal--library .list-group-item { min-width: 0; height: 100%; padding: 16px; text-align: left; overflow-wrap: anywhere; }
+@media (min-width: 768px) {
+  .resource-modal--library .list-group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 575px) {
+  .resource-modal .modal-content.dialog { padding: 16px; }
+}
+@media (max-width: 760px) {
+  .resolution-panels {
+    flex: none;
+    height: calc(400px + var(--space-module));
+  }
+}

@@ -52,12 +52,14 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export function useResource<T>(path: string) {
   const [data, setData] = useState<T>();
   const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
+    setError("");
     void request<T>(path, { signal: controller.signal }).then(setData, () => {
-      if (!controller.signal.aborted) setError("No se pudo cargar este recurso de EcoSeries.");
+      if (!controller.signal.aborted) setError("No se pudo cargar este recurso de SisEco.");
     });
     return () => controller.abort();
-  }, [path]);
-  return { data, error };
+  }, [path, attempt]);
+  return { data, error, retry: () => setAttempt(value => value + 1) };
 }

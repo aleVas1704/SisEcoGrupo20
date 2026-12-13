@@ -15,15 +15,15 @@ const decimal = new Intl.NumberFormat("es-BO", { maximumFractionDigits: 8 });
 function Chart({ result, theme, unit }: { result: SolveResponse | undefined; theme: string; unit: string }) {
   const rows = result?.cashFlows;
   const hasRows = Boolean(rows?.length);
-  return <Panel id="flujo" title="Flujo de efectivo" subtitle="Visualización dinámica" icon="graph-up-arrow" aside={<span className="chip">Flujo por periodo</span>}>
+  return <Panel id="flujo" title="Flujo de efectivo" subtitle="Visualización dinámica" icon="graph-up-arrow">
     <div className="chart-body">
       {hasRows && rows ? <Suspense fallback={<p className="muted" role="status">Cargando gráfica…</p>}><FlowCanvas rows={rows} theme={theme} unit={unit} /></Suspense>
-        : <><div className="chart-grid" aria-hidden="true" /><div className="empty"><Icon name="graph-up-arrow" /><br />Tu serie aparecerá aquí<br /><small>cuando el motor deduzca los pagos</small></div></>}
+        : <><div className="chart-grid" aria-hidden="true" /><div className="empty"><Icon name="graph-up-arrow" /><br />Tu serie aparecerá aquí</div></>}
     </div>
     <div className="muted">
       {result?.metrics.G !== undefined && hasRows
         ? result.metrics.G === 0 ? "La serie es uniforme." : "Los pagos " + (result.metrics.G > 0 ? "aumentan " : "disminuyen ") + money(Math.abs(result.metrics.G)) + " por periodo."
-        : hasRows ? "Los importes positivos representan ingresos y los negativos representan egresos." : "Sin datos todavía."}
+        : hasRows ? "Los importes positivos representan ingresos y los negativos representan egresos." : null}
       {hasRows && result?.metrics.P !== undefined && " Equivalencia en el periodo 0: " + money(result.metrics.P) + "."}
       {result?.metrics.focalValue !== undefined && " Valor focal en t=" + result.metrics.focal + ": " + money(result.metrics.focalValue) + "."}
     </div>
@@ -57,6 +57,9 @@ function Procedure({ result, onHelp, onFix, focusField, advanced }: { result: So
   return <Panel id="procedimiento" title="Ruta de resolución" subtitle="Reglas y operaciones aplicadas" icon="braces"
     aside={<span className="status" role="status"><span className="dot" />{result ? statusLabels[result.status] : "En espera"}</span>}>
     <div className="line" />
+    {!result && <div className="resolution-placeholder" aria-hidden="true">
+      <span className="placeholder col-10" /><span className="placeholder col-8" /><span className="placeholder col-6" />
+    </div>}
     {result?.warnings.map((warning, i) => <Alert key={i} variant={warning.severity === "error" ? "danger" : warning.severity === "info" ? "secondary" : "warning"} className="solver-alert">
       {warning.message}
       {warning.severity === "error" && result.status === "inconsistent" && <div><p>Comprueba los valores y las unidades de este conjunto de restricciones. Puedes editar o limpiar un dato para contrastar su valor calculado.</p><div className="d-flex gap-2 flex-wrap">{Object.entries(result.known).map(([key,value]) => <Button key={key} className="soft" onClick={() => focusField(key as VariableKey)}>{key} = {format(key as VariableKey,value)}</Button>)}</div></div>}
@@ -98,7 +101,7 @@ function Procedure({ result, onHelp, onFix, focusField, advanced }: { result: So
             <Accordion.Body><Step step={item} onHelp={onHelp} /></Accordion.Body>
           </Accordion.Item>)}
         </Accordion>}
-    </> : <div className="muted">Ingresa datos o carga una demostración para explorar el procedimiento.</div>}
+    </> : null}
     {result && result.alternatives.length > 0 && <div className="mt-3">
       <h4 className="guided-title">Alternativas</h4>
       <ul>{result.alternatives.map((alternative, index) => <li key={index}>
@@ -132,8 +135,9 @@ export function Results({ result, theme, unit, revision, onHelp, updating, onFix
       <div>Interés acumulado · {money(result?.metrics.interest)}</div>
     </Card>}
     <Chart result={result} theme={theme} unit={unit} />
+    <div className="resolution-panels">
     <Procedure key={revision} result={result} onHelp={onHelp} onFix={onFix} focusField={focusField} advanced={advanced} />
-    <Panel title="Sumatoria en tiempo real" subtitle="Descuento de cada flujo y acumulación" icon="list-ul">
+    <Panel title="Desglose de la sumatoria" subtitle="Valor descontado de cada pago y acumulado total" icon="list-ul">
       <div className="tablewrap mt-2" tabIndex={result?.cashFlows.length ? 0 : -1} aria-label="Desplazar tabla de sumatoria">
         {result?.cashFlows.length ? <Table size="sm" className="table-borderless mb-0">
           <thead><tr>{["Periodo", "Pago", "Factor", "VP", "VP acumulado", "VF", "VF acumulado",
@@ -144,8 +148,11 @@ export function Results({ result, theme, unit, revision, onHelp, updating, onFix
             <td>{money(row.present)}</td><td>{money(row.presentAccumulated)}</td><td>{money(row.future)}</td><td>{money(row.futureAccumulated)}</td>
             {loan && <><td>{money(row.opening)}</td><td>{money(row.interest)}</td><td>{money(row.amortization)}</td><td>{money(row.closing)}</td></>}
           </tr>)}</tbody>
-        </Table> : <div className="muted">Los cálculos aparecerán al resolver una serie.</div>}
+        </Table> : !result ? <div className="resolution-placeholder" aria-hidden="true">
+          <span className="placeholder col-10" /><span className="placeholder col-8" /><span className="placeholder col-6" />
+        </div> : null}
       </div>
     </Panel>
+    </div>
   </div>;
 }
