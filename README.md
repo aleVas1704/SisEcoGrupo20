@@ -1,3 +1,12 @@
+﻿# SISECO — GRUPO 20
+
+## Tema: Series variables aritméticas
+
+**Integrantes:**
+- Escobar Vasquez Ignacio Alex
+- Rudy Daniel Contreras Rojas
+
+---
 # EcoSeries
 
 Calculadora académica de Ingeniería Económica para series variables aritméticas. A partir de datos conocidos, determina equivalencias y muestra el procedimiento, la sumatoria y el flujo de efectivo.
@@ -57,3 +66,4 @@ Para ejecutar Playwright contra esos servidores compilados, define `$env:ECOSERI
 - [Especificación matemática](docs/MATH.md), [verificación de los 16 ejercicios](docs/EXERCISES_ANALYSIS.md), [API](docs/API.md) y [componentes reutilizados](docs/COMPONENTS.md).
 
 El PDF se conserva en `references/local/`, fuera del control de versiones. La aplicación importa `references/approved-custom.css` y se compara con `references/approved-interface.html`.
+
